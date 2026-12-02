@@ -89,10 +89,16 @@ def train_decision_tree(
     max_depth: int | None = 5,
     criterion: str = "gini",
     seed: int = 42,
+    ccp_alpha: float = 0.0,
+    min_samples_leaf: int = 1,
+    class_weight: str | None = None,
 ) -> DecisionTreeClassifier:
     clf = DecisionTreeClassifier(
         criterion=criterion,
         max_depth=max_depth,
+        ccp_alpha=ccp_alpha,
+        min_samples_leaf=min_samples_leaf,
+        class_weight=class_weight,
         random_state=seed,
     )
     return clf.fit(X_train, y_train)

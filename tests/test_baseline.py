@@ -71,13 +71,18 @@ def test_baseline_pipeline_checks() -> None:
     assert np.allclose(X_tr_sc.min(axis=0), 0.0) and np.allclose(X_tr_sc.max(axis=0), 1.0)
     assert float(X_te_sc.min()) >= 0.0 and float(X_te_sc.max()) <= 1.0
 
-    # VDM: tiap blok 4-kelas per atribut harus berjumlah 1.0 dan lolos paritas non-tie
+    # VDM: tiap blok 4-kelas per atribut harus berjumlah 1.0 dan lolos paritas non-tie (uniform & distance)
     X_tr_vdm, X_te_vdm, _, tables = encode_vdm(X_tr_df, y_tr, X_te_df)
     assert X_tr_vdm.shape == (len(X_tr_df), 24)
     assert np.allclose(X_tr_vdm.reshape(-1, 6, 4).sum(axis=2), 1.0)
     assert tables["safety"]["low"] == [1.0, 0.0, 0.0, 0.0]
-    vdm_parity = check_knn_parity(X_tr_vdm, y_tr, X_te_vdm, y_te, k=5, metric="euclidean")
-    assert vdm_parity["n_non_tie_disagreements"] == 0
+    for w_mode in ["uniform", "distance", "distance_sq"]:
+        par = check_knn_parity(
+            X_tr_vdm[:200], y_tr[:200], X_tr_vdm[200:250], y_tr[200:250], k=5, weights=w_mode
+        )
+        assert par["n_non_tie_disagreements"] == 0
+    # Cek exact-match (d=0) pada weights='distance' wajib mengembalikan label titik identik
+    assert float(np.mean(ScratchKNN(k=5, weights="distance").fit(X_tr_ord, y_tr).predict(X_tr_ord) == y_tr)) == 1.0
 
 
 def main() -> None:

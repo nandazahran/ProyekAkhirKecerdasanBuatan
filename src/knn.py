@@ -1,4 +1,4 @@
-"""Implementasi KNN mandiri (from scratch) dan verifikasi paritas terhadap scikit-learn."""
+"""Implementasi KNN mandiri (from scratch) dengan bobot seragam/jarak dan uji paritas sklearn."""
 
 from __future__ import annotations
 
@@ -12,28 +12,60 @@ def pairwise_distances(X_query: np.ndarray, X_train: np.ndarray, metric: str) ->
     if metric == "euclidean":
         diff = X_query[:, None, :] - X_train[None, :, :]
         return np.sqrt(np.sum(diff * diff, axis=2))
+    if metric == "manhattan":
+        return np.sum(np.abs(X_query[:, None, :] - X_train[None, :, :]), axis=2)
     if metric == "hamming":
         return np.mean(X_query[:, None, :] != X_train[None, :, :], axis=2)
     raise ValueError(f"Metrik jarak tidak didukung: {metric!r}")
 
 
-def majority_vote(neighbor_labels: np.ndarray, n_classes: int) -> np.ndarray:
-    """Majority voting deterministik (seri memilih kelas berindeks terkecil, selaras dengan sklearn)."""
+def _distance_weight_matrix(dists: np.ndarray, power: int = 1) -> np.ndarray:
+    """Bobot 1 / d^power; jika ada jarak tepat 0, hanya tetangga berjarak 0 yang diberi bobot 1."""
+    w = np.zeros_like(dists, dtype=np.float64)
+    for i, row in enumerate(dists):
+        zeros = row == 0.0
+        if np.any(zeros):
+            w[i, zeros] = 1.0
+        else:
+            w[i] = 1.0 / (row**power)
+    return w
+
+
+def majority_vote(
+    neighbor_labels: np.ndarray,
+    n_classes: int,
+    neighbor_dists: np.ndarray | None = None,
+    weights: str = "uniform",
+) -> np.ndarray:
+    """Voting deterministik (uniform, distance 1/d, atau distance_sq 1/d^2)."""
     preds = np.empty(len(neighbor_labels), dtype=np.int64)
-    for i, labels in enumerate(neighbor_labels):
-        counts = np.bincount(labels, minlength=n_classes)
-        preds[i] = int(np.argmax(counts))
+    if weights == "uniform":
+        for i, labels in enumerate(neighbor_labels):
+            preds[i] = int(np.argmax(np.bincount(labels, minlength=n_classes)))
+        return preds
+
+    if neighbor_dists is None:
+        raise ValueError("neighbor_dists wajib diisi untuk voting berbobot jarak.")
+    power = 1 if weights == "distance" else 2 if weights == "distance_sq" else None
+    if power is None:
+        raise ValueError(f"Skema weights tidak dikenal: {weights!r}")
+
+    w_mat = _distance_weight_matrix(neighbor_dists, power=power)
+    for i, (labels, w_row) in enumerate(zip(neighbor_labels, w_mat)):
+        scores = np.bincount(labels, weights=w_row, minlength=n_classes)
+        preds[i] = int(np.argmax(scores))
     return preds
 
 
 class ScratchKNN:
-    """K-Nearest Neighbors sederhana dari nol dengan majority voting deterministik."""
+    """K-Nearest Neighbors dari nol (NumPy murni) dengan tie-breaking deterministik."""
 
-    def __init__(self, k: int = 5, metric: str = "euclidean") -> None:
+    def __init__(self, k: int = 5, metric: str = "euclidean", weights: str = "uniform") -> None:
         if k < 1:
             raise ValueError("k harus >= 1")
         self.k = k
         self.metric = metric
+        self.weights = weights
         self.X_train_: np.ndarray | None = None
         self.y_train_: np.ndarray | None = None
         self.n_classes_: int = 0
@@ -49,7 +81,7 @@ class ScratchKNN:
             raise RuntimeError("Model belum di-fit.")
         n_neighbors = self.k if k is None else k
         dists = pairwise_distances(np.asarray(X), self.X_train_, self.metric)
-        # mergesort bersifat stabil sehingga tie jarak selalu mengikuti urutan indeks data latih.
+        # mergesort stabil sehingga tie jarak selalu mengikuti urutan indeks data latih.
         order = np.argsort(dists, axis=1, kind="mergesort")
         top_idx = order[:, :n_neighbors]
         top_dist = np.take_along_axis(dists, top_idx, axis=1)
@@ -58,16 +90,19 @@ class ScratchKNN:
     def predict(self, X: np.ndarray) -> np.ndarray:
         if self.y_train_ is None:
             raise RuntimeError("Model belum di-fit.")
-        _, top_idx = self.kneighbors(X)
-        return majority_vote(self.y_train_[top_idx], self.n_classes_)
+        top_dist, top_idx = self.kneighbors(X)
+        return majority_vote(self.y_train_[top_idx], self.n_classes_, top_dist, self.weights)
 
     def predict_for_ks(self, X: np.ndarray, ks: list[int]) -> dict[int, np.ndarray]:
         """Hitung jarak sekali lalu keluarkan prediksi identik untuk beberapa nilai k sekaligus."""
         if self.y_train_ is None:
             raise RuntimeError("Model belum di-fit.")
-        _, top_idx = self.kneighbors(X, k=max(ks))
+        top_dist, top_idx = self.kneighbors(X, k=max(ks))
         all_labels = self.y_train_[top_idx]
-        return {k: majority_vote(all_labels[:, :k], self.n_classes_) for k in ks}
+        return {
+            k: majority_vote(all_labels[:, :k], self.n_classes_, top_dist[:, :k], self.weights)
+            for k in ks
+        }
 
 
 def check_knn_parity(
@@ -77,14 +112,18 @@ def check_knn_parity(
     y_eval: np.ndarray,
     k: int = 5,
     metric: str = "euclidean",
+    weights: str = "uniform",
 ) -> dict:
     """Bandingkan ScratchKNN dan KNeighborsClassifier pada kondisi identik."""
-    scratch = ScratchKNN(k=k, metric=metric).fit(X_train, y_train)
+    scratch = ScratchKNN(k=k, metric=metric, weights=weights).fit(X_train, y_train)
+    sk_weights = (
+        (lambda d: _distance_weight_matrix(d, power=2)) if weights == "distance_sq" else weights
+    )
     sk_knn = KNeighborsClassifier(
         n_neighbors=k,
         metric=metric,
         algorithm="brute",
-        weights="uniform",
+        weights=sk_weights,
     ).fit(X_train, y_train)
 
     y_pred_scratch = scratch.predict(X_eval)
@@ -100,6 +139,7 @@ def check_knn_parity(
     return {
         "k": k,
         "metric": metric,
+        "weights": weights,
         "scratch_accuracy": float(accuracy_score(y_eval, y_pred_scratch)),
         "scratch_macro_f1": float(f1_score(y_eval, y_pred_scratch, average="macro")),
         "sklearn_accuracy": float(accuracy_score(y_eval, y_pred_sk)),
