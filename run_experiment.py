@@ -1,7 +1,11 @@
-"""Entry point baseline Topik 6 (UCI Car Evaluation: KNN mandiri & Decision Tree).
+"""Eksperimen Round 1B: Perbaikan Berbasis Literatur (Scaled Ordinal, VDM & Entropy DT).
 
-Dirancang bertahap dan observable: setiap tahap mencetak ringkasan terstruktur
-dan melaporkan sinyal progres agar mudah ditelusuri sebelum eksperimen lanjutan.
+Rujukan langsung:
+- Wilson & Martinez (1997, JAIR): range-normalized ordinal [0,1] (Eq. 5-6) dan Value Difference
+  Metric / VDM (Eq. 8-10, q=2) untuk mengatasi kelemahan jarak kategorikal pada KNN.
+- Pargent et al. (2022) & Zhu et al. (2024): representasi kategorikal berbasis target (di-fit
+  ketat di tiap fold latih agar nol data leakage).
+- Mantovani et al. (2024): perbandingan kriteria split (gini vs entropy) dan max_depth pada CART.
 """
 
 from __future__ import annotations
@@ -22,59 +26,79 @@ import orx_run as orx
 from src.data import (
     CLASS_ORDER,
     FEATURE_COLS,
-    ORDINAL_CATEGORIES,
     audit_dataset,
     encode_features,
+    encode_vdm,
     load_dataset,
     make_split,
 )
 from src.knn import ScratchKNN, check_knn_parity
-from src.tree import explain_tree_path, manual_gini_split, train_decision_tree, verify_root_gini
+from src.tree import explain_tree_path, manual_impurity_split, train_decision_tree, verify_root_impurity
 
-# Konfigurasi baseline sederhana (ubah di branch eksperimen anak untuk sweep/tuning).
 CONFIG = {
+    "experiment": "lit_guided_vdm_scaled_entropy",
     "seed": 42,
     "test_size": 0.2,
     "cv_folds": 5,
-    "knn_k": 5,
+    "knn_ks": [1, 3, 5, 7, 9, 11, 15],
     "knn_variants": [
-        ("knn_ordinal_euclidean", "ordinal", "euclidean"),
-        ("knn_onehot_euclidean", "onehot", "euclidean"),
-        ("knn_raw_hamming", "raw_cat", "hamming"),
+        ("ordinal_euclidean", "ordinal", "euclidean"),
+        ("ordinal_scaled_euclidean", "ordinal_scaled", "euclidean"),
+        ("vdm_euclidean", "vdm", "euclidean"),
     ],
-    "dt_max_depth": 5,
-    "dt_criterion": "gini",
-    "dt_encodings": ["ordinal", "onehot"],
-    "n_disagreement_samples": 3,
+    "dt_max_depths": [2, 3, 4, 5, 6, 8, None],
+    "dt_criteria": ["gini", "entropy"],
+    "dt_encoding": "ordinal",
+    "n_disagreement_samples": 5,
 }
 
 
-def cross_validate_knn(
+def encode_pair(
+    X_train_df: pd.DataFrame,
+    y_train: np.ndarray,
+    X_eval_df: pd.DataFrame,
+    method: str,
+) -> tuple[np.ndarray, np.ndarray, list[str]]:
+    if method == "vdm":
+        X_tr, X_ev, names, _ = encode_vdm(X_train_df, y_train, X_eval_df)
+        return X_tr, X_ev, names
+    return encode_features(X_train_df, X_eval_df, method=method)
+
+
+def sweep_knn_cv(
     X_train_df: pd.DataFrame,
     y_train: np.ndarray,
     encoding: str,
     metric: str,
-    k: int,
+    ks: list[int],
     n_splits: int,
     seed: int,
-) -> dict:
-    """Stratified k-fold CV hanya pada data latih (fit encoder di dalam tiap fold)."""
+) -> dict[int, dict]:
+    """5-fold Stratified CV (seluruh transformasi termasuk VDM di-fit ketat di tiap fold latih)."""
     skf = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=seed)
-    accs, f1s = [], []
+    accs: dict[int, list[float]] = {k: [] for k in ks}
+    f1s: dict[int, list[float]] = {k: [] for k in ks}
+
     for tr_idx, va_idx in skf.split(X_train_df, y_train):
-        X_tr, X_va, _ = encode_features(
+        X_tr, X_va, _ = encode_pair(
             X_train_df.iloc[tr_idx],
+            y_train[tr_idx],
             X_train_df.iloc[va_idx],
             method=encoding,
         )
-        preds = ScratchKNN(k=k, metric=metric).fit(X_tr, y_train[tr_idx]).predict(X_va)
-        accs.append(accuracy_score(y_train[va_idx], preds))
-        f1s.append(f1_score(y_train[va_idx], preds, average="macro"))
+        preds_by_k = ScratchKNN(k=max(ks), metric=metric).fit(X_tr, y_train[tr_idx]).predict_for_ks(X_va, ks)
+        for k in ks:
+            accs[k].append(accuracy_score(y_train[va_idx], preds_by_k[k]))
+            f1s[k].append(f1_score(y_train[va_idx], preds_by_k[k], average="macro"))
+
     return {
-        "cv_accuracy_mean": float(np.mean(accs)),
-        "cv_accuracy_std": float(np.std(accs)),
-        "cv_macro_f1_mean": float(np.mean(f1s)),
-        "cv_macro_f1_std": float(np.std(f1s)),
+        k: {
+            "cv_accuracy_mean": float(np.mean(accs[k])),
+            "cv_accuracy_std": float(np.std(accs[k])),
+            "cv_macro_f1_mean": float(np.mean(f1s[k])),
+            "cv_macro_f1_std": float(np.std(f1s[k])),
+        }
+        for k in ks
     }
 
 
@@ -87,9 +111,9 @@ def cross_validate_tree(
     n_splits: int,
     seed: int,
 ) -> dict:
-    """Stratified k-fold CV hanya pada data latih untuk DecisionTreeClassifier."""
     skf = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=seed)
-    accs, f1s = [], []
+    accs, f1s, train_f1s, actual_depths = [], [], [], []
+
     for tr_idx, va_idx in skf.split(X_train_df, y_train):
         X_tr, X_va, _ = encode_features(
             X_train_df.iloc[tr_idx],
@@ -103,20 +127,25 @@ def cross_validate_tree(
             criterion=criterion,
             seed=seed,
         )
-        preds = clf.predict(X_va)
-        accs.append(accuracy_score(y_train[va_idx], preds))
-        f1s.append(f1_score(y_train[va_idx], preds, average="macro"))
+        train_f1s.append(f1_score(y_train[tr_idx], clf.predict(X_tr), average="macro"))
+        va_pred = clf.predict(X_va)
+        accs.append(accuracy_score(y_train[va_idx], va_pred))
+        f1s.append(f1_score(y_train[va_idx], va_pred, average="macro"))
+        actual_depths.append(clf.get_depth())
+
     return {
+        "train_macro_f1_mean": float(np.mean(train_f1s)),
         "cv_accuracy_mean": float(np.mean(accs)),
         "cv_accuracy_std": float(np.std(accs)),
         "cv_macro_f1_mean": float(np.mean(f1s)),
         "cv_macro_f1_std": float(np.std(f1s)),
+        "mean_actual_depth": float(np.mean(actual_depths)),
     }
 
 
 def main() -> None:
     t0 = time.perf_counter()
-    print("=== KONFIGURASI & LINGKUNGAN BASELINE ===")
+    print("=== KONFIGURASI EKSPERIMEN: LIT-GUIDED (SCALED ORDINAL, VDM & ENTROPY) ===")
     print(
         f"Python {platform.python_version()} | NumPy {np.__version__} | "
         f"pandas {pd.__version__} | scikit-learn {sklearn.__version__}"
@@ -127,214 +156,165 @@ def main() -> None:
     run = orx.progress(total=1, unit="dataset", phase="audit", interval=0.0)
     df = load_dataset("data/car.data", verify_checksum=True)
     audit = audit_dataset(df)
-    print("\n=== TAHAP 1: AUDIT DATASET UCI CAR EVALUATION ===")
+    print("\n=== TAHAP 1: AUDIT DATASET ===")
     print(
         f"Baris={audit['n_rows']}, Fitur={audit['n_features']}, "
-        f"Missing={audit['missing_values']}, Duplikat={audit['duplicate_rows']}"
-    )
-    print(f"Distribusi kelas: {audit['class_counts']}")
-    print(
-        f"Cek aturan domain: safety=low semua unacc ({audit['safety_low_all_unacc']}, "
-        f"n={audit['safety_low_count']}); vgood hanya safety=high ({audit['vgood_only_safety_high']})"
+        f"Missing={audit['missing_values']}, Duplikat={audit['duplicate_rows']}, "
+        f"Kelas={audit['class_counts']}"
     )
     run.step(1)
 
-    # Tahap 2: Split stratified & persiapan 3 encoding
+    # Tahap 2: Split stratified & persiapan 3 representasi (termasuk VDM yang di-fit di train)
     with run.phase("prepare", total=3, unit="encodings") as p:
         X_train_df, X_test_df, y_train, y_test = make_split(
             df,
             test_size=CONFIG["test_size"],
             seed=CONFIG["seed"],
         )
-        train_counts = {CLASS_ORDER[i]: int(np.sum(y_train == i)) for i in range(len(CLASS_ORDER))}
-        test_counts = {CLASS_ORDER[i]: int(np.sum(y_test == i)) for i in range(len(CLASS_ORDER))}
-        print("\n=== TAHAP 2: SPLIT STRATIFIED 80:20 & ENCODING ===")
-        print(f"Train (n={len(y_train)}): {train_counts}")
-        print(f"Test  (n={len(y_test)}): {test_counts}")
-
         encoded: dict[str, tuple[np.ndarray, np.ndarray, list[str]]] = {}
-        for idx, method in enumerate(["ordinal", "onehot", "raw_cat"], start=1):
-            X_tr, X_te, feat_names = encode_features(X_train_df, X_test_df, method=method)
-            encoded[method] = (X_tr, X_te, feat_names)
-            print(f"  Encoding {method:8s}: train={X_tr.shape}, test={X_te.shape}")
+        print("\n=== TAHAP 2: SPLIT STRATIFIED 80:20 & REPRESENTASI LITERATUR ===")
+        print(f"Train={len(y_train)}, Test={len(y_test)}")
+        for idx, method in enumerate(["ordinal", "ordinal_scaled", "vdm"], start=1):
+            if method == "vdm":
+                X_tr, X_te, feat_names, vdm_tables = encode_vdm(X_train_df, y_train, X_test_df)
+                encoded[method] = (X_tr, X_te, feat_names)
+                print(f"  {method:14s}: train={X_tr.shape}, test={X_te.shape}")
+                print(f"    Tabel P(class | safety) dari train: {vdm_tables['safety']}")
+            else:
+                X_tr, X_te, feat_names = encode_features(X_train_df, X_test_df, method=method)
+                encoded[method] = (X_tr, X_te, feat_names)
+                print(f"  {method:14s}: train={X_tr.shape}, test={X_te.shape}")
             p.step(idx)
 
-    # Tahap 3: KNN baseline (CV di data latih + uji paritas vs KNeighborsClassifier)
-    knn_cv_results: list[dict] = []
-    with run.phase("knn_baseline", total=len(CONFIG["knn_variants"]), unit="variants") as p:
-        print(f"\n=== TAHAP 3: BASELINE KNN MANDIRI (k={CONFIG['knn_k']}, 5-FOLD CV TRAIN) ===")
-        for idx, (name, enc_name, metric) in enumerate(CONFIG["knn_variants"], start=1):
-            cv = cross_validate_knn(
+    # Tahap 3: Sweep KNN (ordinal vs ordinal_scaled vs vdm x 7 k = 21 konfigurasi)
+    knn_rows: list[dict] = []
+    total_knn = len(CONFIG["knn_variants"]) * len(CONFIG["knn_ks"])
+    with run.phase("knn_sweep", total=total_knn, unit="configs") as p:
+        print("\n=== TAHAP 3: SWEEP KNN (ORDINAL vs SCALED ORDINAL vs VDM, 5-FOLD CV) ===")
+        step_i = 0
+        for label, enc_name, metric in CONFIG["knn_variants"]:
+            by_k = sweep_knn_cv(
                 X_train_df,
                 y_train,
                 encoding=enc_name,
                 metric=metric,
-                k=CONFIG["knn_k"],
+                ks=CONFIG["knn_ks"],
                 n_splits=CONFIG["cv_folds"],
                 seed=CONFIG["seed"],
             )
-            X_tr, X_te, _ = encoded[enc_name]
-            # Uji paritas pada fold validasi pertama agar data uji tidak disentuh saat pengembangan.
-            skf = StratifiedKFold(
-                n_splits=CONFIG["cv_folds"],
-                shuffle=True,
-                random_state=CONFIG["seed"],
-            )
-            tr_i, va_i = next(skf.split(X_train_df, y_train))
-            X_f_tr, X_f_va, _ = encode_features(
-                X_train_df.iloc[tr_i],
-                X_train_df.iloc[va_i],
-                method=enc_name,
-            )
-            parity = check_knn_parity(
-                X_f_tr,
-                y_train[tr_i],
-                X_f_va,
-                y_train[va_i],
-                k=CONFIG["knn_k"],
-                metric=metric,
-            )
-            assert parity["n_non_tie_disagreements"] == 0, (
-                f"Parity KNN gagal pada sampel non-tie ({name})"
-            )
+            for k in CONFIG["knn_ks"]:
+                stats = by_k[k]
+                row = {
+                    "variant": label,
+                    "encoding": enc_name,
+                    "metric": metric,
+                    "k": k,
+                    **stats,
+                }
+                knn_rows.append(row)
+                print(
+                    f"  {label:24s} k={k:2d} | CV macro-F1={stats['cv_macro_f1_mean']:.4f} "
+                    f"+/- {stats['cv_macro_f1_std']:.4f} | CV acc={stats['cv_accuracy_mean']:.4f}"
+                )
+                step_i += 1
+                p.row(
+                    "knn_curve",
+                    k=k,
+                    encoding=label,
+                    cv_macro_f1=stats["cv_macro_f1_mean"],
+                    cv_accuracy=stats["cv_accuracy_mean"],
+                )
+                p.step(step_i)
 
-            row = {
-                "model": name,
-                "family": "knn",
-                "encoding": enc_name,
-                "metric": metric,
-                **cv,
-                "parity_agreement": parity["agreement_rate"],
-                "parity_boundary_ties": parity["n_boundary_ties_total"],
-                "parity_disagreements": parity["n_disagreements"],
-            }
-            knn_cv_results.append(row)
-            print(
-                f"  {name:22s} | CV macro-F1={cv['cv_macro_f1_mean']:.4f} +/- {cv['cv_macro_f1_std']:.4f} "
-                f"| CV acc={cv['cv_accuracy_mean']:.4f} | parity vs sklearn={parity['agreement_rate']:.4f} "
-                f"(diff={parity['n_disagreements']}, boundary_ties={parity['n_boundary_ties_total']})"
-            )
-            p.row(
-                "cv_models",
-                model=name,
-                cv_macro_f1=cv["cv_macro_f1_mean"],
-                cv_accuracy=cv["cv_accuracy_mean"],
-                parity_agreement=parity["agreement_rate"],
-            )
-            p.step(idx)
+    best_knn_cfg = max(knn_rows, key=lambda r: r["cv_macro_f1_mean"])
+    print(
+        f"  [Pemenang CV KNN] {best_knn_cfg['variant']} k={best_knn_cfg['k']} "
+        f"(CV macro-F1={best_knn_cfg['cv_macro_f1_mean']:.4f})"
+    )
 
-    best_knn_cfg = max(knn_cv_results, key=lambda r: r["cv_macro_f1_mean"])
+    # Tahap 4: Sweep Decision Tree (gini vs entropy x 7 max_depth = 14 konfigurasi)
+    dt_rows: list[dict] = []
+    total_dt = len(CONFIG["dt_criteria"]) * len(CONFIG["dt_max_depths"])
+    with run.phase("tree_sweep", total=total_dt, unit="configs") as p:
+        print("\n=== TAHAP 4: SWEEP DECISION TREE (GINI vs ENTROPY, ORDINAL, 5-FOLD CV) ===")
+        step_i = 0
+        for criterion in CONFIG["dt_criteria"]:
+            for depth in CONFIG["dt_max_depths"]:
+                stats = cross_validate_tree(
+                    X_train_df,
+                    y_train,
+                    encoding=CONFIG["dt_encoding"],
+                    max_depth=depth,
+                    criterion=criterion,
+                    n_splits=CONFIG["cv_folds"],
+                    seed=CONFIG["seed"],
+                )
+                depth_label = "None" if depth is None else str(depth)
+                depth_num = int(round(stats["mean_actual_depth"])) if depth is None else int(depth)
+                row = {
+                    "encoding": CONFIG["dt_encoding"],
+                    "criterion": criterion,
+                    "max_depth": depth_label,
+                    "depth_num": depth_num,
+                    **stats,
+                }
+                dt_rows.append(row)
+                print(
+                    f"  {criterion:8s} depth={depth_label:4s} (aktual~{stats['mean_actual_depth']:4.1f}) "
+                    f"| Train F1={stats['train_macro_f1_mean']:.4f} "
+                    f"| CV macro-F1={stats['cv_macro_f1_mean']:.4f} +/- {stats['cv_macro_f1_std']:.4f} "
+                    f"| CV acc={stats['cv_accuracy_mean']:.4f}"
+                )
+                step_i += 1
+                p.row(
+                    "dt_curve",
+                    depth_num=depth_num,
+                    encoding=criterion,
+                    cv_macro_f1=stats["cv_macro_f1_mean"],
+                    train_macro_f1=stats["train_macro_f1_mean"],
+                    cv_accuracy=stats["cv_accuracy_mean"],
+                )
+                p.step(step_i)
 
-    # Tahap 4: Decision Tree baseline + verifikasi hitung manual Gini impurity
-    dt_cv_results: list[dict] = []
-    with run.phase("tree_baseline", total=len(CONFIG["dt_encodings"]), unit="variants") as p:
-        print(
-            f"\n=== TAHAP 4: BASELINE DECISION TREE "
-            f"(criterion={CONFIG['dt_criterion']}, max_depth={CONFIG['dt_max_depth']}) ==="
-        )
-        for idx, enc_name in enumerate(CONFIG["dt_encodings"], start=1):
-            name = f"dt_{enc_name}_d{CONFIG['dt_max_depth']}"
-            cv = cross_validate_tree(
-                X_train_df,
-                y_train,
-                encoding=enc_name,
-                max_depth=CONFIG["dt_max_depth"],
-                criterion=CONFIG["dt_criterion"],
-                n_splits=CONFIG["cv_folds"],
-                seed=CONFIG["seed"],
-            )
-            row = {
-                "model": name,
-                "family": "decision_tree",
-                "encoding": enc_name,
-                **cv,
-            }
-            dt_cv_results.append(row)
-            print(
-                f"  {name:22s} | CV macro-F1={cv['cv_macro_f1_mean']:.4f} +/- {cv['cv_macro_f1_std']:.4f} "
-                f"| CV acc={cv['cv_accuracy_mean']:.4f}"
-            )
-            p.row(
-                "cv_models",
-                model=name,
-                cv_macro_f1=cv["cv_macro_f1_mean"],
-                cv_accuracy=cv["cv_accuracy_mean"],
-                parity_agreement=1.0,
-            )
-            p.step(idx)
+    best_dt_cfg = max(dt_rows, key=lambda r: r["cv_macro_f1_mean"])
+    best_dt_depth = None if best_dt_cfg["max_depth"] == "None" else int(best_dt_cfg["max_depth"])
+    print(
+        f"  [Pemenang CV DT] criterion={best_dt_cfg['criterion']} max_depth={best_dt_cfg['max_depth']} "
+        f"(CV macro-F1={best_dt_cfg['cv_macro_f1_mean']:.4f})"
+    )
 
-        # Peragaan hitung manual Gini impurity pada data latih (encoding ordinal)
-        X_tr_ord, _, feat_ord = encoded["ordinal"]
-        dt_ord_check = train_decision_tree(
-            X_tr_ord,
-            y_train,
-            max_depth=CONFIG["dt_max_depth"],
-            criterion=CONFIG["dt_criterion"],
-            seed=CONFIG["seed"],
-        )
-        root_check = verify_root_gini(dt_ord_check, X_tr_ord, y_train, feat_ord)
-        cand_safety = manual_gini_split(
-            X_tr_ord, y_train, FEATURE_COLS.index("safety"), 0.5, "safety"
-        )
-        cand_persons = manual_gini_split(
-            X_tr_ord, y_train, FEATURE_COLS.index("persons"), 0.5, "persons"
-        )
-        assert root_check["exact_match"], "Perhitungan manual Gini tidak cocok dengan sklearn"
-
-        print("\n  -- Verifikasi Manual Gini Impurity (Root Node, Data Latih Ordinal) --")
-        print(
-            f"  Kandidat safety  <= 0.5 (low vs med/high): G_parent={cand_safety['gini_parent']:.6f}, "
-            f"G_left={cand_safety['gini_left']:.6f} (n={cand_safety['n_left']}), "
-            f"G_right={cand_safety['gini_right']:.6f} (n={cand_safety['n_right']}), "
-            f"G_split={cand_safety['gini_split']:.6f}, gain={cand_safety['gini_gain']:.6f}"
-        )
-        print(
-            f"  Kandidat persons <= 0.5 (2 vs 4/more)    : G_parent={cand_persons['gini_parent']:.6f}, "
-            f"G_left={cand_persons['gini_left']:.6f} (n={cand_persons['n_left']}), "
-            f"G_right={cand_persons['gini_right']:.6f} (n={cand_persons['n_right']}), "
-            f"G_split={cand_persons['gini_split']:.6f}, gain={cand_persons['gini_gain']:.6f}"
-        )
-        print(
-            f"  Root terpilih sklearn: {root_check['feature']} <= {root_check['threshold']:.2f} "
-            f"| max_abs_error manual vs sklearn = {root_check['max_abs_error']:.2e}"
-        )
-        print("\n  -- Ringkasan Aturan Pohon Ordinal (max_depth=5) --")
-        print(export_text(dt_ord_check, feature_names=feat_ord, class_names=CLASS_ORDER))
-
-    best_dt_cfg = max(dt_cv_results, key=lambda r: r["cv_macro_f1_mean"])
-
-    # Tahap 5: Evaluasi final pada test set (346 sampel) & ekstraksi sampel berbeda
+    # Tahap 5: Evaluasi final pada test set (346 sampel)
     with run.phase("eval_test", total=2, unit="models") as p:
-        print("=== TAHAP 5: EVALUASI FINAL DATA UJI (346 SAMPEL) ===")
+        print("\n=== TAHAP 5: EVALUASI FINAL DATA UJI (346 SAMPEL) ===")
 
-        # 5a. Model KNN baseline terbaik dari CV
+        # 5a. Pemenang KNN + parity check vs KNeighborsClassifier
         X_tr_knn, X_te_knn, _ = encoded[best_knn_cfg["encoding"]]
-        knn_test_parity = check_knn_parity(
+        knn_parity = check_knn_parity(
             X_tr_knn,
             y_train,
             X_te_knn,
             y_test,
-            k=CONFIG["knn_k"],
+            k=best_knn_cfg["k"],
             metric=best_knn_cfg["metric"],
         )
-        assert knn_test_parity["n_non_tie_disagreements"] == 0
-        y_pred_knn = knn_test_parity["y_pred_scratch"]
-        knn_model = knn_test_parity["model_scratch"]
-        knn_test_acc = knn_test_parity["scratch_accuracy"]
-        knn_test_f1 = knn_test_parity["scratch_macro_f1"]
+        assert knn_parity["n_non_tie_disagreements"] == 0, "Ada perbedaan KNN pada sampel non-tie"
+        y_pred_knn = knn_parity["y_pred_scratch"]
+        knn_model = knn_parity["model_scratch"]
+        knn_test_acc = knn_parity["scratch_accuracy"]
+        knn_test_f1 = knn_parity["scratch_macro_f1"]
+        knn_model_name = f"knn_{best_knn_cfg['variant']}_k{best_knn_cfg['k']}"
 
         print(
-            f"\n[KNN Terpilih: {best_knn_cfg['model']}] "
-            f"Test Accuracy={knn_test_acc:.4f} | Test Macro-F1={knn_test_f1:.4f} | "
-            f"Parity vs sklearn={knn_test_parity['agreement_rate']:.4f} "
-            f"(diff={knn_test_parity['n_disagreements']}, boundary_ties={knn_test_parity['n_boundary_ties_total']})"
+            f"\n[{knn_model_name}] Test Accuracy={knn_test_acc:.4f} | Test Macro-F1={knn_test_f1:.4f} "
+            f"| Parity vs sklearn={knn_parity['agreement_rate']:.4f} "
+            f"(diff={knn_parity['n_disagreements']}, boundary_ties={knn_parity['n_boundary_ties_total']})"
         )
         print(classification_report(y_test, y_pred_knn, target_names=CLASS_ORDER, digits=4, zero_division=0))
-        print("Confusion matrix KNN (baris=aktual, kolom=prediksi):")
         print(pd.DataFrame(confusion_matrix(y_test, y_pred_knn), index=CLASS_ORDER, columns=CLASS_ORDER))
+
         p.row(
             "test_models",
-            model=best_knn_cfg["model"],
+            model=knn_model_name,
             test_macro_f1=knn_test_f1,
             test_accuracy=knn_test_acc,
             cv_macro_f1=best_knn_cfg["cv_macro_f1_mean"],
@@ -344,32 +324,50 @@ def main() -> None:
             knn_cv_macro_f1=best_knn_cfg["cv_macro_f1_mean"],
             knn_test_macro_f1=knn_test_f1,
             knn_test_accuracy=knn_test_acc,
-            knn_parity_agreement=knn_test_parity["agreement_rate"],
+            knn_parity_agreement=knn_parity["agreement_rate"],
         )
 
-        # 5b. Model Decision Tree baseline terbaik dari CV
-        X_tr_dt, X_te_dt, feat_dt = encoded[best_dt_cfg["encoding"]]
+        # 5b. Pemenang Decision Tree + verifikasi manual Gini & Entropy
+        X_tr_dt, X_te_dt, feat_dt = encoded[CONFIG["dt_encoding"]]
         dt_model = train_decision_tree(
             X_tr_dt,
             y_train,
-            max_depth=CONFIG["dt_max_depth"],
-            criterion=CONFIG["dt_criterion"],
+            max_depth=best_dt_depth,
+            criterion=best_dt_cfg["criterion"],
             seed=CONFIG["seed"],
         )
+        root_check = verify_root_impurity(dt_model, X_tr_dt, y_train, feat_dt)
+        assert root_check["exact_match"], "Verifikasi manual impurity gagal"
+
+        # Cek juga kriteria alternatif (gini & entropy) untuk dokumentasi manual lengkap
+        gini_safety = manual_impurity_split(
+            X_tr_dt, y_train, FEATURE_COLS.index("safety"), 0.5, "safety", criterion="gini"
+        )
+        ent_safety = manual_impurity_split(
+            X_tr_dt, y_train, FEATURE_COLS.index("safety"), 0.5, "safety", criterion="entropy"
+        )
+
         y_pred_dt = dt_model.predict(X_te_dt)
         dt_test_acc = float(accuracy_score(y_test, y_pred_dt))
         dt_test_f1 = float(f1_score(y_test, y_pred_dt, average="macro"))
+        dt_model_name = f"dt_{best_dt_cfg['criterion']}_d{best_dt_cfg['max_depth']}"
 
         print(
-            f"\n[Decision Tree Terpilih: {best_dt_cfg['model']}] "
-            f"Test Accuracy={dt_test_acc:.4f} | Test Macro-F1={dt_test_f1:.4f} | "
-            f"Depth aktual={dt_model.get_depth()}, Leaves={dt_model.get_n_leaves()}"
+            f"\n[{dt_model_name}] Test Accuracy={dt_test_acc:.4f} | Test Macro-F1={dt_test_f1:.4f} "
+            f"| Depth aktual={dt_model.get_depth()}, Leaves={dt_model.get_n_leaves()} "
+            f"| Manual {root_check['criterion']} root={root_check['feature']}<={root_check['threshold']:.2f} "
+            f"(err={root_check['max_abs_error']:.2e})"
+        )
+        print(
+            f"  [Manual safety<=0.5] Gini: parent={gini_safety['impurity_parent']:.6f}, "
+            f"split={gini_safety['impurity_split']:.6f}, gain={gini_safety['gain']:.6f} | "
+            f"Entropy: parent={ent_safety['impurity_parent']:.6f}, "
+            f"split={ent_safety['impurity_split']:.6f}, IG={ent_safety['gain']:.6f}"
         )
         print(classification_report(y_test, y_pred_dt, target_names=CLASS_ORDER, digits=4, zero_division=0))
-        print("Confusion matrix Decision Tree (baris=aktual, kolom=prediksi):")
         print(pd.DataFrame(confusion_matrix(y_test, y_pred_dt), index=CLASS_ORDER, columns=CLASS_ORDER))
 
-        # 5c. Ekstraksi sampel uji dengan prediksi berbeda antara KNN vs Decision Tree
+        # 5c. Sampel berbeda KNN vs DT
         diff_indices = np.where(y_pred_knn != y_pred_dt)[0]
         print(
             f"\n=== SAMPEL PREDIKSI BERBEDA KNN vs DECISION TREE "
@@ -380,7 +378,7 @@ def main() -> None:
         for sample_i in diff_indices[: CONFIG["n_disagreement_samples"]]:
             raw_attrs = X_test_df.iloc[sample_i].to_dict()
             nbr_summary = [
-                f"{CLASS_ORDER[y_train[n_idx]]}(d={dist:.2f})"
+                f"{CLASS_ORDER[y_train[n_idx]]}(d={dist:.3f})"
                 for dist, n_idx in zip(knn_dists[sample_i], knn_nbrs[sample_i])
             ]
             tree_rules = explain_tree_path(dt_model, X_te_dt[sample_i], feat_dt)
@@ -400,40 +398,41 @@ def main() -> None:
                 f"DT={record['dt_pred']} [{record['dt_path']}]"
             )
 
-        # Simpan artefak ringkasan untuk Anggota D / inspeksi lanjutan
+        print("  [Contoh 3 level teratas pohon terpilih]:")
+        print(export_text(dt_model, feature_names=feat_dt, class_names=CLASS_ORDER, max_depth=3))
+
+        # Simpan artefak tabel
         out_dir = Path("outputs")
         out_dir.mkdir(exist_ok=True)
+        pd.DataFrame(knn_rows).to_csv(out_dir / "knn_cv_sweep.csv", index=False)
+        pd.DataFrame(dt_rows).to_csv(out_dir / "dt_cv_sweep.csv", index=False)
+        pd.DataFrame(disagreement_rows).to_csv(out_dir / "disagreement_samples.csv", index=False)
         summary = {
             "config": CONFIG,
-            "audit": audit,
-            "cv_results": knn_cv_results + dt_cv_results,
-            "selected_knn": {
-                "model": best_knn_cfg["model"],
-                "cv_macro_f1": best_knn_cfg["cv_macro_f1_mean"],
+            "best_knn": {
+                **best_knn_cfg,
                 "test_accuracy": knn_test_acc,
                 "test_macro_f1": knn_test_f1,
-                "parity_agreement": knn_test_parity["agreement_rate"],
-                "parity_disagreements": knn_test_parity["n_disagreements"],
+                "parity_agreement": knn_parity["agreement_rate"],
+                "parity_disagreements": knn_parity["n_disagreements"],
+                "parity_boundary_ties": knn_parity["n_boundary_ties_total"],
             },
-            "selected_dt": {
-                "model": best_dt_cfg["model"],
-                "cv_macro_f1": best_dt_cfg["cv_macro_f1_mean"],
+            "best_dt": {
+                **best_dt_cfg,
                 "test_accuracy": dt_test_acc,
                 "test_macro_f1": dt_test_f1,
                 "actual_depth": int(dt_model.get_depth()),
                 "n_leaves": int(dt_model.get_n_leaves()),
             },
-            "manual_gini_root": root_check,
+            "manual_root_check": root_check,
             "n_test_disagreements_knn_vs_dt": int(len(diff_indices)),
-            "disagreement_samples": disagreement_rows,
             "elapsed_seconds": round(time.perf_counter() - t0, 3),
         }
-        (out_dir / "baseline_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
-        pd.DataFrame(disagreement_rows).to_csv(out_dir / "disagreement_samples.csv", index=False)
+        (out_dir / "sweep_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
         p.row(
             "test_models",
-            model=best_dt_cfg["model"],
+            model=dt_model_name,
             test_macro_f1=dt_test_f1,
             test_accuracy=dt_test_acc,
             cv_macro_f1=best_dt_cfg["cv_macro_f1_mean"],

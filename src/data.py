@@ -114,6 +114,15 @@ def encode_features(
         enc = OrdinalEncoder(categories=categories, dtype=np.float64)
         return enc.fit_transform(X_train_df), enc.transform(X_eval_df), list(FEATURE_COLS)
 
+    if method == "ordinal_scaled":
+        # Normalisasi rentang [0, 1] per atribut berdasarkan data latih (Wilson & Martinez, 1997).
+        enc = OrdinalEncoder(categories=categories, dtype=np.float64)
+        X_tr = enc.fit_transform(X_train_df)
+        X_ev = enc.transform(X_eval_df)
+        col_min = X_tr.min(axis=0)
+        col_range = np.where((X_tr.max(axis=0) - col_min) == 0, 1.0, X_tr.max(axis=0) - col_min)
+        return (X_tr - col_min) / col_range, (X_ev - col_min) / col_range, list(FEATURE_COLS)
+
     if method == "onehot":
         # drop=None menjaga simetri jarak antarkategori pada ruang one-hot.
         enc = OneHotEncoder(categories=categories, sparse_output=False, drop=None, dtype=np.float64)
@@ -127,3 +136,41 @@ def encode_features(
         return enc.fit_transform(X_train_df), enc.transform(X_eval_df), list(FEATURE_COLS)
 
     raise ValueError(f"Metode encoding tidak dikenal: {method!r}")
+
+
+def encode_vdm(
+    X_train_df: pd.DataFrame,
+    y_train: np.ndarray,
+    X_eval_df: pd.DataFrame,
+    n_classes: int = len(CLASS_ORDER),
+) -> tuple[np.ndarray, np.ndarray, list[str], dict[str, dict[str, list[float]]]]:
+    """Value Difference Metric (Wilson & Martinez, 1997, Eq. 8-10, q=2).
+
+    Memetakan tiap nilai kategori x_a ke vektor probabilitas kelas bersyarat P(c | x_a)
+    yang diestimasi ketat pada data latih; jarak Euclidean pada vektor gabungan ini
+    secara matematis identik dengan jarak VDM (q=2).
+    """
+    prior = np.bincount(y_train, minlength=n_classes).astype(np.float64) / len(y_train)
+    prob_tables: dict[str, dict[str, list[float]]] = {}
+    tr_blocks: list[np.ndarray] = []
+    ev_blocks: list[np.ndarray] = []
+    feat_names: list[str] = []
+
+    for col in FEATURE_COLS:
+        col_table: dict[str, np.ndarray] = {}
+        tr_vals = X_train_df[col].to_numpy()
+        for cat in ORDINAL_CATEGORIES[col]:
+            mask = tr_vals == cat
+            count = int(np.sum(mask))
+            if count > 0:
+                probs = np.bincount(y_train[mask], minlength=n_classes).astype(np.float64) / count
+            else:
+                probs = prior.copy()
+            col_table[cat] = probs
+
+        prob_tables[col] = {cat: [round(float(v), 4) for v in vec] for cat, vec in col_table.items()}
+        tr_blocks.append(np.vstack([col_table.get(v, prior) for v in tr_vals]))
+        ev_blocks.append(np.vstack([col_table.get(v, prior) for v in X_eval_df[col].to_numpy()]))
+        feat_names.extend([f"{col}_P({cls})" for cls in CLASS_ORDER])
+
+    return np.hstack(tr_blocks), np.hstack(ev_blocks), feat_names, prob_tables
