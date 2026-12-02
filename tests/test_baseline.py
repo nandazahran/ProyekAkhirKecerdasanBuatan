@@ -59,6 +59,13 @@ def test_baseline_pipeline_checks() -> None:
     parity = check_knn_parity(X_tr_ord, y_tr, X_te_ord, y_te, k=5, metric="euclidean")
     assert parity["n_non_tie_disagreements"] == 0
 
+    # predict_for_ks wajib identik bit-for-bit dengan predict per k
+    ks = [1, 3, 5, 7]
+    multi = ScratchKNN(k=max(ks), metric="euclidean").fit(X_tr_ord, y_tr).predict_for_ks(X_te_ord[:40], ks)
+    for k in ks:
+        single = ScratchKNN(k=k, metric="euclidean").fit(X_tr_ord, y_tr).predict(X_te_ord[:40])
+        assert np.array_equal(multi[k], single)
+
     # Perhitungan manual Gini root wajib cocok dengan atribut internal DecisionTreeClassifier
     dt = train_decision_tree(X_tr_ord, y_tr, max_depth=5, criterion="gini", seed=42)
     root_check = verify_root_gini(dt, X_tr_ord, y_tr, feat_ord)

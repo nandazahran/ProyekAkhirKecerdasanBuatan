@@ -17,6 +17,15 @@ def pairwise_distances(X_query: np.ndarray, X_train: np.ndarray, metric: str) ->
     raise ValueError(f"Metrik jarak tidak didukung: {metric!r}")
 
 
+def majority_vote(neighbor_labels: np.ndarray, n_classes: int) -> np.ndarray:
+    """Majority voting deterministik (seri memilih kelas berindeks terkecil, selaras dengan sklearn)."""
+    preds = np.empty(len(neighbor_labels), dtype=np.int64)
+    for i, labels in enumerate(neighbor_labels):
+        counts = np.bincount(labels, minlength=n_classes)
+        preds[i] = int(np.argmax(counts))
+    return preds
+
+
 class ScratchKNN:
     """K-Nearest Neighbors sederhana dari nol dengan majority voting deterministik."""
 
@@ -35,13 +44,14 @@ class ScratchKNN:
         self.n_classes_ = int(self.y_train_.max()) + 1
         return self
 
-    def kneighbors(self, X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    def kneighbors(self, X: np.ndarray, k: int | None = None) -> tuple[np.ndarray, np.ndarray]:
         if self.X_train_ is None:
             raise RuntimeError("Model belum di-fit.")
+        n_neighbors = self.k if k is None else k
         dists = pairwise_distances(np.asarray(X), self.X_train_, self.metric)
         # mergesort bersifat stabil sehingga tie jarak selalu mengikuti urutan indeks data latih.
         order = np.argsort(dists, axis=1, kind="mergesort")
-        top_idx = order[:, : self.k]
+        top_idx = order[:, :n_neighbors]
         top_dist = np.take_along_axis(dists, top_idx, axis=1)
         return top_dist, top_idx
 
@@ -49,14 +59,15 @@ class ScratchKNN:
         if self.y_train_ is None:
             raise RuntimeError("Model belum di-fit.")
         _, top_idx = self.kneighbors(X)
-        neighbor_labels = self.y_train_[top_idx]
+        return majority_vote(self.y_train_[top_idx], self.n_classes_)
 
-        preds = np.empty(len(X), dtype=np.int64)
-        for i, labels in enumerate(neighbor_labels):
-            counts = np.bincount(labels, minlength=self.n_classes_)
-            # np.argmax memilih kelas berindeks terkecil saat suara seri (selaras dengan sklearn).
-            preds[i] = int(np.argmax(counts))
-        return preds
+    def predict_for_ks(self, X: np.ndarray, ks: list[int]) -> dict[int, np.ndarray]:
+        """Hitung jarak sekali lalu keluarkan prediksi identik untuk beberapa nilai k sekaligus."""
+        if self.y_train_ is None:
+            raise RuntimeError("Model belum di-fit.")
+        _, top_idx = self.kneighbors(X, k=max(ks))
+        all_labels = self.y_train_[top_idx]
+        return {k: majority_vote(all_labels[:, :k], self.n_classes_) for k in ks}
 
 
 def check_knn_parity(
