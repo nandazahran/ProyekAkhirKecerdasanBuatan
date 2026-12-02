@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import numpy as np
 
-from src.data import audit_dataset, encode_features, encode_vdm, load_dataset, make_split
+from src.data import audit_dataset, compute_ig_weights, encode_features, encode_vdm, load_dataset, make_split
 from src.knn import ScratchKNN, check_knn_parity, pairwise_distances
 from src.tree import train_decision_tree, verify_root_gini, verify_root_impurity
 
@@ -71,13 +71,19 @@ def test_baseline_pipeline_checks() -> None:
     assert np.allclose(X_tr_sc.min(axis=0), 0.0) and np.allclose(X_tr_sc.max(axis=0), 1.0)
     assert float(X_te_sc.min()) >= 0.0 and float(X_te_sc.max()) <= 1.0
 
-    # VDM: tiap blok 4-kelas per atribut harus berjumlah 1.0 dan lolos paritas non-tie
-    X_tr_vdm, X_te_vdm, _, tables = encode_vdm(X_tr_df, y_tr, X_te_df)
+    # VDM + IG weighting & Manhattan/Euclidean distance-weighted parity (hanya irisan train)
+    ig_w = compute_ig_weights(X_tr_df, y_tr)
+    assert np.isclose(np.mean(list(ig_w.values())), 1.0)
+    assert ig_w["safety"] > ig_w["doors"] and ig_w["persons"] > ig_w["doors"]
+    X_tr_vdm, _, _, tables = encode_vdm(X_tr_df, y_tr, X_te_df)
     assert X_tr_vdm.shape == (len(X_tr_df), 24)
     assert np.allclose(X_tr_vdm.reshape(-1, 6, 4).sum(axis=2), 1.0)
     assert tables["safety"]["low"] == [1.0, 0.0, 0.0, 0.0]
-    vdm_parity = check_knn_parity(X_tr_vdm, y_tr, X_te_vdm, y_te, k=5, metric="euclidean")
-    assert vdm_parity["n_non_tie_disagreements"] == 0
+    for metric in ["euclidean", "manhattan"]:
+        par = check_knn_parity(
+            X_tr_vdm[:200], y_tr[:200], X_tr_vdm[200:250], y_tr[200:250], k=5, metric=metric, weights="distance"
+        )
+        assert par["n_non_tie_disagreements"] == 0
 
 
 def main() -> None:

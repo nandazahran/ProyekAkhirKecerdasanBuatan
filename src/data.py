@@ -138,19 +138,52 @@ def encode_features(
     raise ValueError(f"Metode encoding tidak dikenal: {method!r}")
 
 
+def _entropy_bits(y: np.ndarray) -> float:
+    if len(y) == 0:
+        return 0.0
+    _, counts = np.unique(y, return_counts=True)
+    probs = counts / len(y)
+    return float(-np.sum(probs * np.log2(probs)))
+
+
+def compute_ig_weights(X_train_df: pd.DataFrame, y_train: np.ndarray) -> dict[str, float]:
+    """Hitung bobot atribut berbasis Information Gain ketat pada data latih (rata-rata = 1.0)."""
+    h_y = _entropy_bits(y_train)
+    n = len(y_train)
+    raw_ig: dict[str, float] = {}
+    for col in FEATURE_COLS:
+        vals = X_train_df[col].to_numpy()
+        cond_h = 0.0
+        for cat in ORDINAL_CATEGORIES[col]:
+            mask = vals == cat
+            cnt = int(np.sum(mask))
+            if cnt > 0:
+                cond_h += (cnt / n) * _entropy_bits(y_train[mask])
+        raw_ig[col] = max(0.0, h_y - cond_h)
+
+    mean_ig = float(np.mean(list(raw_ig.values())))
+    if mean_ig <= 0.0:
+        return {col: 1.0 for col in FEATURE_COLS}
+    return {col: float(val / mean_ig) for col, val in raw_ig.items()}
+
+
 def encode_vdm(
     X_train_df: pd.DataFrame,
     y_train: np.ndarray,
     X_eval_df: pd.DataFrame,
     n_classes: int = len(CLASS_ORDER),
+    weight_by_ig: bool = False,
+    ig_power: float = 0.5,
 ) -> tuple[np.ndarray, np.ndarray, list[str], dict[str, dict[str, list[float]]]]:
-    """Value Difference Metric (Wilson & Martinez, 1997, Eq. 8-10, q=2).
+    """Value Difference Metric (Wilson & Martinez, 1997, Eq. 8-10).
 
     Memetakan tiap nilai kategori x_a ke vektor probabilitas kelas bersyarat P(c | x_a)
-    yang diestimasi ketat pada data latih; jarak Euclidean pada vektor gabungan ini
-    secara matematis identik dengan jarak VDM (q=2).
+    yang diestimasi ketat pada data latih. Dengan jarak Euclidean diperoleh VDM (q=2)
+    dan dengan jarak Manhattan diperoleh VDM (q=1). Opsi weight_by_ig mengalikan blok
+    tiap atribut dengan w_a^ig_power (ig_power=0.5 untuk L2, 1.0 untuk L1).
     """
     prior = np.bincount(y_train, minlength=n_classes).astype(np.float64) / len(y_train)
+    ig_weights = compute_ig_weights(X_train_df, y_train) if weight_by_ig else {c: 1.0 for c in FEATURE_COLS}
     prob_tables: dict[str, dict[str, list[float]]] = {}
     tr_blocks: list[np.ndarray] = []
     ev_blocks: list[np.ndarray] = []
@@ -159,6 +192,7 @@ def encode_vdm(
     for col in FEATURE_COLS:
         col_table: dict[str, np.ndarray] = {}
         tr_vals = X_train_df[col].to_numpy()
+        scale = float(ig_weights[col] ** ig_power)
         for cat in ORDINAL_CATEGORIES[col]:
             mask = tr_vals == cat
             count = int(np.sum(mask))
@@ -166,11 +200,11 @@ def encode_vdm(
                 probs = np.bincount(y_train[mask], minlength=n_classes).astype(np.float64) / count
             else:
                 probs = prior.copy()
-            col_table[cat] = probs
+            col_table[cat] = probs * scale
 
         prob_tables[col] = {cat: [round(float(v), 4) for v in vec] for cat, vec in col_table.items()}
-        tr_blocks.append(np.vstack([col_table.get(v, prior) for v in tr_vals]))
-        ev_blocks.append(np.vstack([col_table.get(v, prior) for v in X_eval_df[col].to_numpy()]))
+        tr_blocks.append(np.vstack([col_table.get(v, prior * scale) for v in tr_vals]))
+        ev_blocks.append(np.vstack([col_table.get(v, prior * scale) for v in X_eval_df[col].to_numpy()]))
         feat_names.extend([f"{col}_P({cls})" for cls in CLASS_ORDER])
 
     return np.hstack(tr_blocks), np.hstack(ev_blocks), feat_names, prob_tables
