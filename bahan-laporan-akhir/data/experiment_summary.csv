@@ -1,0 +1,6 @@
+experiment_key,experiment,run_id,knn_model,knn_cv_macro_f1,knn_test_macro_f1,knn_test_accuracy,knn_parity_agreement,knn_parity_diff,knn_boundary_ties,dt_model,dt_cv_macro_f1,dt_test_macro_f1,dt_test_accuracy,dt_leaves,manual_impurity_match,n_disagreements_knn_dt
+baseline,"1. Baseline (k=5, d=5)",2722c7f4-b8be-4c63-8f94-249f86d9b390,knn_ordinal_euclidean,0.8477,0.7551,0.9075,0.974,9,297,dt_ordinal_d5,0.6139,0.5807,0.8526,10,1,52
+r1a_proposal,2. Proposal Sweep (k & max_depth),5cfaf4cd-9ffd-47eb-aa3b-ee4ad8fe4f65,knn_ordinal_euclidean_k7,0.8596,0.8252,0.9509,0.9884,4,266,dt_ordinal_dNone,0.9573,0.9565,0.9769,73,1,20
+r1b_lit_guided,"3. Lit-Guided (Scaled, VDM & Entropy)",aa2a7679-edab-4179-9049-409d40e69050,knn_vdm_euclidean_k5,0.918,0.9192,0.9653,1.0,0,0,dt_gini_dNone,0.9573,0.9565,0.9769,73,1,17
+r2a_dist_pruning,4. R2A (Dist-Weighted VDM & Pruning),d7935a3a-508a-40ab-b8f4-aa2674456bf9,knn_vdm_inv_dist_sq_k7,0.9265,0.9102,0.9595,1.0,0,0,dt_a0.0_ml1,0.9573,0.9565,0.9769,73,1,13
+r2b_ig_balanced,5. R2B (IG-VDM L1/L2 & Balanced DT),5f3dd25a-80ca-479a-9607-8fcb140eadc5,knn_vdm_l1_dist_k9,0.9343,0.9192,0.9682,1.0,0,0,dt_unweighted_dNone,0.9573,0.9565,0.9769,73,1,12

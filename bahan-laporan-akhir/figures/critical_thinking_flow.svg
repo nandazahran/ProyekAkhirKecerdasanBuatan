@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="486pt" height="218.7pt" viewBox="0 0 486 218.7" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-09T15:14:52.125030</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 218.7 
+L 486 218.7 
+L 486 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 16.440227 95.170032 
+L 148.440095 95.170032 
+Q 154.680088 95.170032 154.680088 89.40942 
+L 154.680088 18.50958 
+Q 154.680088 12.748968 148.440095 12.748968 
+L 16.440227 12.748968 
+Q 10.200233 12.748968 10.200233 18.50958 
+L 10.200233 89.40942 
+Q 10.200233 95.170032 16.440227 95.170032 
+z
+" clip-path="url(#pb1358f7e44)" style="fill: #f8f8f8; stroke: #888888; stroke-width: 0.85; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 177.000066 95.170032 
+L 308.999934 95.170032 
+Q 315.239928 95.170032 315.239928 89.40942 
+L 315.239928 18.50958 
+Q 315.239928 12.748968 308.999934 12.748968 
+L 177.000066 12.748968 
+Q 170.760072 12.748968 170.760072 18.50958 
+L 170.760072 89.40942 
+Q 170.760072 95.170032 177.000066 95.170032 
+z
+" clip-path="url(#pb1358f7e44)" style="fill: #f8f8f8; stroke: #888888; stroke-width: 0.85; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 337.559905 95.170032 
+L 469.559773 95.170032 
+Q 475.799767 95.170032 475.799767 89.40942 
+L 475.799767 18.50958 
+Q 475.799767 12.748968 469.559773 12.748968 
+L 337.559905 12.748968 
+Q 331.319912 12.748968 331.319912 18.50958 
+L 331.319912 89.40942 
+Q 331.319912 95.170032 337.559905 95.170032 
+z
+" clip-path="url(#pb1358f7e44)" style="fill: #f8f8f8; stroke: #888888; stroke-width: 0.85; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 16.440227 203.735412 
+L 148.440095 203.735412 
+Q 154.680088 203.735412 154.680088 197.9748 
+L 154.680088 127.07496 
+Q 154.680088 121.314348 148.440095 121.314348 
+L 16.440227 121.314348 
+Q 10.200233 121.314348 10.200233 127.07496 
+L 10.200233 197.9748 
+Q 10.200233 203.735412 16.440227 203.735412 
+z
+" clip-path="url(#pb1358f7e44)" style="fill: #edf5fb; stroke: #0072b2; stroke-width: 1.25; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 177.000066 203.735412 
+L 308.999934 203.735412 
+Q 315.239928 203.735412 315.239928 197.9748 
+L 315.239928 127.07496 
+Q 315.239928 121.314348 308.999934 121.314348 
+L 177.000066 121.314348 
+Q 170.760072 121.314348 170.760072 127.07496 
+L 170.760072 197.9748 
+Q 170.760072 203.735412 177.000066 203.735412 
+z
+" clip-path="url(#pb1358f7e44)" style="fill: #f8f8f8; stroke: #888888; stroke-width: 0.85; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 337.559905 203.735412 
+L 469.559773 203.735412 
+Q 475.799767 203.735412 475.799767 197.9748 
+L 475.799767 127.07496 
+Q 475.799767 121.314348 469.559773 121.314348 
+L 337.559905 121.314348 
+Q 331.319912 121.314348 331.319912 127.07496 
+L 331.319912 197.9748 
+Q 331.319912 203.735412 337.559905 203.735412 
+z
+" clip-path="url(#pb1358f7e44)" style="fill: #edf5fb; stroke: #0072b2; stroke-width: 1.25; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 16.440227 32.689548 
+L 148.440095 32.689548 
+" clip-path="url(#pb1358f7e44)" style="fill: none; stroke: #888888; stroke-opacity: 0.55; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 177.000066 32.689548 
+L 308.999934 32.689548 
+" clip-path="url(#pb1358f7e44)" style="fill: none; stroke: #888888; stroke-opacity: 0.55; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 337.559905 32.689548 
+L 469.559773 32.689548 
+" clip-path="url(#pb1358f7e44)" style="fill: none; stroke: #888888; stroke-opacity: 0.55; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 16.440227 141.254928 
+L 148.440095 141.254928 
+" clip-path="url(#pb1358f7e44)" style="fill: none; stroke: #0072b2; stroke-opacity: 0.55; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 177.000066 141.254928 
+L 308.999934 141.254928 
+" clip-path="url(#pb1358f7e44)" style="fill: none; stroke: #888888; stroke-opacity: 0.55; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 337.559905 141.254928 
+L 469.559773 141.254928 
+" clip-path="url(#pb1358f7e44)" style="fill: none; stroke: #0072b2; stroke-opacity: 0.55; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 6.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'TeX Gyre Heros', 'Nimbus Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1f1f1f" x="17.880225" y="25.061439" transform="rotate(-0 17.880225 25.061439)">1. Audit &amp; EDA Kategorikal</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 5.6px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'TeX Gyre Heros', 'Nimbus Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif; fill: #4a4a4a" transform="translate(17.880225 57.460682)">1.728 Kartesian lengkap; imbalance 18,6x</text>
+    <text style="font-size: 5.6px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'TeX Gyre Heros', 'Nimbus Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif; fill: #4a4a4a" transform="translate(17.880225 64.935917)">Korelasi antar-fitur V = 0,000</text>
+    <text style="font-size: 5.6px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'TeX Gyre Heros', 'Nimbus Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif; fill: #4a4a4a" transform="translate(17.880225 71.965776)">Keputusan: Macro-F1 &amp; Stratified 5-Fold CV</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 6.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'TeX Gyre Heros', 'Nimbus Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1f1f1f" x="178.440065" y="25.066073" transform="rotate(-0 178.440065 25.066073)">2. Baseline (k=5, d=5)</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 5.6px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'TeX Gyre Heros', 'Nimbus Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif; fill: #4a4a4a" transform="translate(178.440065 57.461995)">DT d=5 underfit (Test F1 0,581)</text>
+    <text style="font-size: 5.6px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'TeX Gyre Heros', 'Nimbus Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif; fill: #4a4a4a" transform="translate(178.440065 64.713229)">KNN ordinal: 297 ties jarak di batas k</text>
+    <text style="font-size: 5.6px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'TeX Gyre Heros', 'Nimbus Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif; fill: #4a4a4a" transform="translate(178.440065 71.965776)">Hipotesis: lepas batas d &amp; ganti metrik</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 6.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'TeX Gyre Heros', 'Nimbus Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1f1f1f" x="338.999904" y="25.066073" transform="rotate(-0 338.999904 25.066073)">3. R1A Proposal Sweep</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 5.6px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'TeX Gyre Heros', 'Nimbus Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif; fill: #4a4a4a" transform="translate(338.999904 57.460682)">Bukti aljabar: One-hot = Hamming</text>
+    <text style="font-size: 5.6px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'TeX Gyre Heros', 'Nimbus Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif; fill: #4a4a4a" transform="translate(338.999904 64.713229)">DT d=None melonjak ke CV 0,957</text>
+    <text style="font-size: 5.6px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'TeX Gyre Heros', 'Nimbus Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif; fill: #4a4a4a" transform="translate(338.999904 71.967088)">KNN ordinal mentok (Test 0,825)</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 6.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'TeX Gyre Heros', 'Nimbus Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0072b2" x="17.880225" y="133.631453" transform="rotate(-0 17.880225 133.631453)">4. R1B Terobosan VDM</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 5.6px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'TeX Gyre Heros', 'Nimbus Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif; fill: #4a4a4a" transform="translate(17.880225 166.026062)">Metrik VDM kategorikal tanpa asumsi jarak</text>
+    <text style="font-size: 5.6px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'TeX Gyre Heros', 'Nimbus Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif; fill: #4a4a4a" transform="translate(17.880225 173.278609)">0 ties jarak; paritas sklearn = 1,000</text>
+    <text style="font-size: 5.6px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'TeX Gyre Heros', 'Nimbus Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif; fill: #4a4a4a" transform="translate(17.880225 180.753843)">KNN VDM naik ke Test 0,919</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 6.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'TeX Gyre Heros', 'Nimbus Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1f1f1f" x="178.440065" y="133.626819" transform="rotate(-0 178.440065 133.626819)">5. R2A/R2B Tuning &amp; Pruning</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 5.6px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'TeX Gyre Heros', 'Nimbus Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif; fill: #4a4a4a" transform="translate(178.440065 166.027375)">KNN VDM-L1 + 1/d (k=9): CV 0,934, Test 0,919</text>
+    <text style="font-size: 5.6px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'TeX Gyre Heros', 'Nimbus Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif; fill: #4a4a4a" transform="translate(178.440065 173.278609)">DT ccp_alpha dominasi Pareto (min_leaf kalah)</text>
+    <text style="font-size: 5.6px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'TeX Gyre Heros', 'Nimbus Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif; fill: #4a4a4a" transform="translate(178.440065 180.531156)">Ablasi gugur: IG double-weight &amp; balanced DT</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 6.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'TeX Gyre Heros', 'Nimbus Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0072b2" x="338.999904" y="133.631453" transform="rotate(-0 338.999904 133.631453)">6. R3 Validasi &amp; Keputusan Final</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 5.6px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'TeX Gyre Heros', 'Nimbus Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif; fill: #4a4a4a" transform="translate(338.999904 166.026062)">6 fitur wajib: hapus doors turun 12,9 pp</text>
+    <text style="font-size: 5.6px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'TeX Gyre Heros', 'Nimbus Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif; fill: #4a4a4a" transform="translate(338.999904 173.278609)">Tanpa resampling terbaik (DT Test 0,956)</text>
+    <text style="font-size: 5.6px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'TeX Gyre Heros', 'Nimbus Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif; fill: #4a4a4a" transform="translate(338.999904 180.531156)">SHAP/LIME ρ=1,00 vs MDI 0,77</text>
+   </g>
+   <g id="patch_8">
+    <path d="M 157.641706 53.9595 
+Q 162.72204 53.9595 166.799306 53.9595 
+" clip-path="url(#pb1358f7e44)" style="fill: none; stroke: #555555; stroke-linecap: round"/>
+    <path d="M 162.799306 51.6595 
+L 166.799306 53.9595 
+L 162.799306 56.2595 
+z
+" clip-path="url(#pb1358f7e44)" style="fill: #555555; stroke: #555555; stroke-linecap: round"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 318.201546 53.9595 
+Q 323.281879 53.9595 327.359145 53.9595 
+" clip-path="url(#pb1358f7e44)" style="fill: none; stroke: #555555; stroke-linecap: round"/>
+    <path d="M 323.359145 51.6595 
+L 327.359145 53.9595 
+L 323.359145 56.2595 
+z
+" clip-path="url(#pb1358f7e44)" style="fill: #555555; stroke: #555555; stroke-linecap: round"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 157.641706 162.52488 
+Q 162.72204 162.52488 166.799306 162.52488 
+" clip-path="url(#pb1358f7e44)" style="fill: none; stroke: #555555; stroke-linecap: round"/>
+    <path d="M 162.799306 160.22488 
+L 166.799306 162.52488 
+L 162.799306 164.82488 
+z
+" clip-path="url(#pb1358f7e44)" style="fill: #555555; stroke: #555555; stroke-linecap: round"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 318.201546 162.52488 
+Q 323.281879 162.52488 327.359145 162.52488 
+" clip-path="url(#pb1358f7e44)" style="fill: none; stroke: #555555; stroke-linecap: round"/>
+    <path d="M 323.359145 160.22488 
+L 327.359145 162.52488 
+L 323.359145 164.82488 
+z
+" clip-path="url(#pb1358f7e44)" style="fill: #555555; stroke: #555555; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_7">
+    <path d="M 403.559839 95.613156 
+L 403.559839 108.24219 
+L 82.440161 108.24219 
+" clip-path="url(#pb1358f7e44)" style="fill: none; stroke: #0072b2; stroke-linecap: square"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 82.440161 109.79756 
+Q 82.440161 114.223448 82.440161 117.646268 
+" clip-path="url(#pb1358f7e44)" style="fill: none; stroke: #0072b2; stroke-linecap: round"/>
+    <path d="M 84.740161 113.646268 
+L 82.440161 117.646268 
+L 80.140161 113.646268 
+z
+" clip-path="url(#pb1358f7e44)" style="fill: #0072b2; stroke: #0072b2; stroke-linecap: round"/>
+   </g>
+   <g id="text_13">
+    <g id="patch_13">
+     <path d="M 152.586687 112.101924 
+L 333.413312 112.101924 
+Q 334.645312 112.101924 334.645312 110.869924 
+L 334.645312 105.614456 
+Q 334.645312 104.382456 333.413312 104.382456 
+L 152.586687 104.382456 
+Q 151.354687 104.382456 151.354687 105.614456 
+L 151.354687 110.869924 
+Q 151.354687 112.101924 152.586687 112.101924 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font-size: 5.6px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'TeX Gyre Heros', 'Nimbus Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0072b2" x="243" y="109.691409" transform="rotate(-0 243 109.691409)">Iterasi diagnostik: gagal di metrik jarak ordinal → ganti representasi VDM</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pb1358f7e44">
+   <rect x="3.00024" y="3.00024" width="479.99952" height="212.69952"/>
+  </clipPath>
+ </defs>
+</svg>

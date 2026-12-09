@@ -1,0 +1,106 @@
+{
+  "classes": [
+    "unacc",
+    "acc",
+    "good",
+    "vgood"
+  ],
+  "models": {
+    "knn_ordinal_k7": {
+      "run_id": "5cfaf4cd-9ffd-47eb-aa3b-ee4ad8fe4f65",
+      "label": "KNN Ordinal (k=7)",
+      "test_macro_f1": 0.8252,
+      "test_accuracy": 0.9509,
+      "matrix": [
+        [
+          241,
+          1,
+          0,
+          0
+        ],
+        [
+          5,
+          72,
+          0,
+          0
+        ],
+        [
+          2,
+          4,
+          6,
+          2
+        ],
+        [
+          0,
+          3,
+          0,
+          10
+        ]
+      ]
+    },
+    "dt_ordinal_gini_dNone": {
+      "run_id": "5cfaf4cd-9ffd-47eb-aa3b-ee4ad8fe4f65",
+      "label": "Decision Tree (Gini, depth=None)",
+      "test_macro_f1": 0.9565,
+      "test_accuracy": 0.9769,
+      "matrix": [
+        [
+          241,
+          1,
+          0,
+          0
+        ],
+        [
+          4,
+          72,
+          1,
+          0
+        ],
+        [
+          0,
+          2,
+          12,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          13
+        ]
+      ]
+    },
+    "knn_vdm_l1_dist_k9": {
+      "run_id": "5f3dd25a-80ca-479a-9607-8fcb140eadc5",
+      "label": "KNN VDM L1 + 1/d (k=9)",
+      "test_macro_f1": 0.9192,
+      "test_accuracy": 0.9682,
+      "matrix": [
+        [
+          237,
+          5,
+          0,
+          0
+        ],
+        [
+          1,
+          74,
+          0,
+          2
+        ],
+        [
+          0,
+          1,
+          11,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
+          13
+        ]
+      ]
+    }
+  }
+}

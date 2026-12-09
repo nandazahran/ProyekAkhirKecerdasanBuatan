@@ -1,0 +1,1122 @@
+{
+  "run_id": "2d36b9e2-fe4c-48f6-8189-724219210555",
+  "n_test_explained": 346,
+  "shap_knn_background_n": 80,
+  "lime_num_samples": 500,
+  "global_raw": {
+    "dt_gini_mdi": {
+      "buying": 0.120878,
+      "maint": 0.165494,
+      "doors": 0.0643,
+      "persons": 0.278816,
+      "lug_boot": 0.132183,
+      "safety": 0.238329
+    },
+    "dt_shap": {
+      "buying": 0.064935,
+      "maint": 0.056735,
+      "doors": 0.016478,
+      "persons": 0.100625,
+      "lug_boot": 0.035333,
+      "safety": 0.103136
+    },
+    "knn_shap": {
+      "buying": 0.065417,
+      "maint": 0.057455,
+      "doors": 0.011174,
+      "persons": 0.097028,
+      "lug_boot": 0.032334,
+      "safety": 0.10529
+    },
+    "dt_lime": {
+      "buying": 0.067275,
+      "maint": 0.061703,
+      "doors": 0.028171,
+      "persons": 0.147387,
+      "lug_boot": 0.045261,
+      "safety": 0.154235
+    },
+    "knn_lime": {
+      "buying": 0.06725,
+      "maint": 0.061998,
+      "doors": 0.026777,
+      "persons": 0.147551,
+      "lug_boot": 0.043024,
+      "safety": 0.15503
+    },
+    "dt_perm_f1": {
+      "buying": 0.388248,
+      "maint": 0.301396,
+      "doors": 0.096341,
+      "persons": 0.290101,
+      "lug_boot": 0.254694,
+      "safety": 0.441834
+    },
+    "knn_perm_f1": {
+      "buying": 0.364689,
+      "maint": 0.289902,
+      "doors": 0.054965,
+      "persons": 0.255287,
+      "lug_boot": 0.216062,
+      "safety": 0.41503
+    }
+  },
+  "global_normalized": {
+    "dt_gini_mdi": {
+      "buying": 0.120878,
+      "maint": 0.165494,
+      "doors": 0.0643,
+      "persons": 0.278816,
+      "lug_boot": 0.132183,
+      "safety": 0.238329
+    },
+    "dt_shap": {
+      "buying": 0.172131,
+      "maint": 0.150394,
+      "doors": 0.04368,
+      "persons": 0.26674,
+      "lug_boot": 0.093661,
+      "safety": 0.273395
+    },
+    "knn_shap": {
+      "buying": 0.177428,
+      "maint": 0.155832,
+      "doors": 0.030307,
+      "persons": 0.263164,
+      "lug_boot": 0.087696,
+      "safety": 0.285573
+    },
+    "dt_lime": {
+      "buying": 0.133473,
+      "maint": 0.122419,
+      "doors": 0.055892,
+      "persons": 0.292415,
+      "lug_boot": 0.089798,
+      "safety": 0.306002
+    },
+    "knn_lime": {
+      "buying": 0.134064,
+      "maint": 0.123593,
+      "doors": 0.05338,
+      "persons": 0.294143,
+      "lug_boot": 0.085769,
+      "safety": 0.309052
+    },
+    "dt_perm_f1": {
+      "buying": 0.219026,
+      "maint": 0.170029,
+      "doors": 0.05435,
+      "persons": 0.163657,
+      "lug_boot": 0.143683,
+      "safety": 0.249256
+    },
+    "knn_perm_f1": {
+      "buying": 0.228511,
+      "maint": 0.18165,
+      "doors": 0.03444,
+      "persons": 0.159961,
+      "lug_boot": 0.135383,
+      "safety": 0.260054
+    }
+  },
+  "rankings": {
+    "dt_gini_mdi": [
+      "persons",
+      "safety",
+      "maint",
+      "lug_boot",
+      "buying",
+      "doors"
+    ],
+    "dt_shap": [
+      "safety",
+      "persons",
+      "buying",
+      "maint",
+      "lug_boot",
+      "doors"
+    ],
+    "knn_shap": [
+      "safety",
+      "persons",
+      "buying",
+      "maint",
+      "lug_boot",
+      "doors"
+    ],
+    "dt_lime": [
+      "safety",
+      "persons",
+      "buying",
+      "maint",
+      "lug_boot",
+      "doors"
+    ],
+    "knn_lime": [
+      "safety",
+      "persons",
+      "buying",
+      "maint",
+      "lug_boot",
+      "doors"
+    ],
+    "dt_perm_f1": [
+      "safety",
+      "buying",
+      "maint",
+      "persons",
+      "lug_boot",
+      "doors"
+    ],
+    "knn_perm_f1": [
+      "safety",
+      "buying",
+      "maint",
+      "persons",
+      "lug_boot",
+      "doors"
+    ]
+  },
+  "spearman_rank_corr": {
+    "dt_gini_mdi": {
+      "dt_gini_mdi": 1.0,
+      "dt_shap": 0.771429,
+      "knn_shap": 0.771429,
+      "dt_lime": 0.771429,
+      "knn_lime": 0.771429,
+      "dt_perm_f1": 0.428571,
+      "knn_perm_f1": 0.428571
+    },
+    "dt_shap": {
+      "dt_gini_mdi": 0.771429,
+      "dt_shap": 1.0,
+      "knn_shap": 1.0,
+      "dt_lime": 1.0,
+      "knn_lime": 1.0,
+      "dt_perm_f1": 0.828571,
+      "knn_perm_f1": 0.828571
+    },
+    "knn_shap": {
+      "dt_gini_mdi": 0.771429,
+      "dt_shap": 1.0,
+      "knn_shap": 1.0,
+      "dt_lime": 1.0,
+      "knn_lime": 1.0,
+      "dt_perm_f1": 0.828571,
+      "knn_perm_f1": 0.828571
+    },
+    "dt_lime": {
+      "dt_gini_mdi": 0.771429,
+      "dt_shap": 1.0,
+      "knn_shap": 1.0,
+      "dt_lime": 1.0,
+      "knn_lime": 1.0,
+      "dt_perm_f1": 0.828571,
+      "knn_perm_f1": 0.828571
+    },
+    "knn_lime": {
+      "dt_gini_mdi": 0.771429,
+      "dt_shap": 1.0,
+      "knn_shap": 1.0,
+      "dt_lime": 1.0,
+      "knn_lime": 1.0,
+      "dt_perm_f1": 0.828571,
+      "knn_perm_f1": 0.828571
+    },
+    "dt_perm_f1": {
+      "dt_gini_mdi": 0.428571,
+      "dt_shap": 0.828571,
+      "knn_shap": 0.828571,
+      "dt_lime": 0.828571,
+      "knn_lime": 0.828571,
+      "dt_perm_f1": 1.0,
+      "knn_perm_f1": 1.0
+    },
+    "knn_perm_f1": {
+      "dt_gini_mdi": 0.428571,
+      "dt_shap": 0.828571,
+      "knn_shap": 0.828571,
+      "dt_lime": 0.828571,
+      "knn_lime": 0.828571,
+      "dt_perm_f1": 1.0,
+      "knn_perm_f1": 1.0
+    }
+  },
+  "dt_shap_per_class": {
+    "unacc": {
+      "buying": {
+        "raw": 0.094219,
+        "share": 0.143313
+      },
+      "maint": {
+        "raw": 0.088065,
+        "share": 0.133953
+      },
+      "doors": {
+        "raw": 0.027668,
+        "share": 0.042086
+      },
+      "persons": {
+        "raw": 0.199881,
+        "share": 0.304033
+      },
+      "lug_boot": {
+        "raw": 0.055887,
+        "share": 0.085009
+      },
+      "safety": {
+        "raw": 0.191712,
+        "share": 0.291607
+      }
+    },
+    "acc": {
+      "buying": {
+        "raw": 0.085789,
+        "share": 0.166976
+      },
+      "maint": {
+        "raw": 0.075403,
+        "share": 0.146761
+      },
+      "doors": {
+        "raw": 0.022604,
+        "share": 0.043995
+      },
+      "persons": {
+        "raw": 0.146352,
+        "share": 0.284853
+      },
+      "lug_boot": {
+        "raw": 0.043069,
+        "share": 0.083828
+      },
+      "safety": {
+        "raw": 0.140564,
+        "share": 0.273587
+      }
+    },
+    "good": {
+      "buying": {
+        "raw": 0.039398,
+        "share": 0.244155
+      },
+      "maint": {
+        "raw": 0.039709,
+        "share": 0.246084
+      },
+      "doors": {
+        "raw": 0.00649,
+        "share": 0.040218
+      },
+      "persons": {
+        "raw": 0.029004,
+        "share": 0.179745
+      },
+      "lug_boot": {
+        "raw": 0.016618,
+        "share": 0.102985
+      },
+      "safety": {
+        "raw": 0.030145,
+        "share": 0.186813
+      }
+    },
+    "vgood": {
+      "buying": {
+        "raw": 0.040334,
+        "share": 0.228665
+      },
+      "maint": {
+        "raw": 0.023763,
+        "share": 0.134716
+      },
+      "doors": {
+        "raw": 0.009149,
+        "share": 0.051867
+      },
+      "persons": {
+        "raw": 0.027265,
+        "share": 0.154573
+      },
+      "lug_boot": {
+        "raw": 0.025756,
+        "share": 0.146019
+      },
+      "safety": {
+        "raw": 0.050123,
+        "share": 0.284159
+      }
+    }
+  },
+  "knn_shap_per_class": {
+    "unacc": {
+      "buying": {
+        "raw": 0.093398,
+        "share": 0.14456
+      },
+      "maint": {
+        "raw": 0.093502,
+        "share": 0.144721
+      },
+      "doors": {
+        "raw": 0.019582,
+        "share": 0.030308
+      },
+      "persons": {
+        "raw": 0.194012,
+        "share": 0.300288
+      },
+      "lug_boot": {
+        "raw": 0.049344,
+        "share": 0.076374
+      },
+      "safety": {
+        "raw": 0.196247,
+        "share": 0.303748
+      }
+    },
+    "acc": {
+      "buying": {
+        "raw": 0.08605,
+        "share": 0.168814
+      },
+      "maint": {
+        "raw": 0.073572,
+        "share": 0.144335
+      },
+      "doors": {
+        "raw": 0.014953,
+        "share": 0.029335
+      },
+      "persons": {
+        "raw": 0.148444,
+        "share": 0.29122
+      },
+      "lug_boot": {
+        "raw": 0.03926,
+        "share": 0.077021
+      },
+      "safety": {
+        "raw": 0.147451,
+        "share": 0.289274
+      }
+    },
+    "good": {
+      "buying": {
+        "raw": 0.034721,
+        "share": 0.251412
+      },
+      "maint": {
+        "raw": 0.034374,
+        "share": 0.248894
+      },
+      "doors": {
+        "raw": 0.005592,
+        "share": 0.040491
+      },
+      "persons": {
+        "raw": 0.021674,
+        "share": 0.156942
+      },
+      "lug_boot": {
+        "raw": 0.015421,
+        "share": 0.111659
+      },
+      "safety": {
+        "raw": 0.026323,
+        "share": 0.190602
+      }
+    },
+    "vgood": {
+      "buying": {
+        "raw": 0.047501,
+        "share": 0.262616
+      },
+      "maint": {
+        "raw": 0.028372,
+        "share": 0.156861
+      },
+      "doors": {
+        "raw": 0.00457,
+        "share": 0.025265
+      },
+      "persons": {
+        "raw": 0.023983,
+        "share": 0.132593
+      },
+      "lug_boot": {
+        "raw": 0.025309,
+        "share": 0.139926
+      },
+      "safety": {
+        "raw": 0.05114,
+        "share": 0.282739
+      }
+    }
+  },
+  "dt_lime_per_class": {
+    "unacc": {
+      "buying": {
+        "raw": 0.116975,
+        "share": 0.124902
+      },
+      "maint": {
+        "raw": 0.110472,
+        "share": 0.117959
+      },
+      "doors": {
+        "raw": 0.04386,
+        "share": 0.046832
+      },
+      "persons": {
+        "raw": 0.29388,
+        "share": 0.313796
+      },
+      "lug_boot": {
+        "raw": 0.082153,
+        "share": 0.08772
+      },
+      "safety": {
+        "raw": 0.289192,
+        "share": 0.30879
+      }
+    },
+    "acc": {
+      "buying": {
+        "raw": 0.049711,
+        "share": 0.08047
+      },
+      "maint": {
+        "raw": 0.055309,
+        "share": 0.089532
+      },
+      "doors": {
+        "raw": 0.034406,
+        "share": 0.055696
+      },
+      "persons": {
+        "raw": 0.218031,
+        "share": 0.352941
+      },
+      "lug_boot": {
+        "raw": 0.045633,
+        "share": 0.07387
+      },
+      "safety": {
+        "raw": 0.214664,
+        "share": 0.347491
+      }
+    },
+    "good": {
+      "buying": {
+        "raw": 0.052428,
+        "share": 0.247205
+      },
+      "maint": {
+        "raw": 0.049495,
+        "share": 0.233375
+      },
+      "doors": {
+        "raw": 0.016196,
+        "share": 0.076367
+      },
+      "persons": {
+        "raw": 0.039719,
+        "share": 0.18728
+      },
+      "lug_boot": {
+        "raw": 0.014963,
+        "share": 0.070551
+      },
+      "safety": {
+        "raw": 0.039282,
+        "share": 0.185222
+      }
+    },
+    "vgood": {
+      "buying": {
+        "raw": 0.049985,
+        "share": 0.200131
+      },
+      "maint": {
+        "raw": 0.031537,
+        "share": 0.126271
+      },
+      "doors": {
+        "raw": 0.018224,
+        "share": 0.072964
+      },
+      "persons": {
+        "raw": 0.037916,
+        "share": 0.15181
+      },
+      "lug_boot": {
+        "raw": 0.038296,
+        "share": 0.153332
+      },
+      "safety": {
+        "raw": 0.073802,
+        "share": 0.295492
+      }
+    }
+  },
+  "knn_lime_per_class": {
+    "unacc": {
+      "buying": {
+        "raw": 0.117305,
+        "share": 0.126076
+      },
+      "maint": {
+        "raw": 0.109822,
+        "share": 0.118033
+      },
+      "doors": {
+        "raw": 0.040958,
+        "share": 0.044021
+      },
+      "persons": {
+        "raw": 0.294414,
+        "share": 0.316428
+      },
+      "lug_boot": {
+        "raw": 0.077997,
+        "share": 0.083829
+      },
+      "safety": {
+        "raw": 0.289934,
+        "share": 0.311613
+      }
+    },
+    "acc": {
+      "buying": {
+        "raw": 0.049107,
+        "share": 0.080048
+      },
+      "maint": {
+        "raw": 0.056575,
+        "share": 0.092221
+      },
+      "doors": {
+        "raw": 0.032799,
+        "share": 0.053465
+      },
+      "persons": {
+        "raw": 0.218445,
+        "share": 0.356081
+      },
+      "lug_boot": {
+        "raw": 0.041411,
+        "share": 0.067503
+      },
+      "safety": {
+        "raw": 0.215133,
+        "share": 0.350681
+      }
+    },
+    "good": {
+      "buying": {
+        "raw": 0.051064,
+        "share": 0.246941
+      },
+      "maint": {
+        "raw": 0.048219,
+        "share": 0.23318
+      },
+      "doors": {
+        "raw": 0.015514,
+        "share": 0.075025
+      },
+      "persons": {
+        "raw": 0.038753,
+        "share": 0.187403
+      },
+      "lug_boot": {
+        "raw": 0.014248,
+        "share": 0.068903
+      },
+      "safety": {
+        "raw": 0.03899,
+        "share": 0.188549
+      }
+    },
+    "vgood": {
+      "buying": {
+        "raw": 0.051525,
+        "share": 0.201402
+      },
+      "maint": {
+        "raw": 0.033375,
+        "share": 0.130459
+      },
+      "doors": {
+        "raw": 0.017836,
+        "share": 0.069716
+      },
+      "persons": {
+        "raw": 0.038593,
+        "share": 0.150853
+      },
+      "lug_boot": {
+        "raw": 0.03844,
+        "share": 0.150257
+      },
+      "safety": {
+        "raw": 0.076062,
+        "share": 0.297312
+      }
+    }
+  },
+  "n_disagreements_total": 12,
+  "local_disagreement_explanations": [
+    {
+      "test_idx": 33,
+      "features": {
+        "buying": "med",
+        "maint": "med",
+        "doors": "2",
+        "persons": "4",
+        "lug_boot": "med",
+        "safety": "high"
+      },
+      "true_class": "acc",
+      "dt_pred": "acc",
+      "knn_pred": "vgood",
+      "dt_proba": {
+        "unacc": 0.0,
+        "acc": 1.0,
+        "good": 0.0,
+        "vgood": 0.0
+      },
+      "knn_proba": {
+        "unacc": 0.0,
+        "acc": 0.3119,
+        "good": 0.1386,
+        "vgood": 0.5494
+      },
+      "dt_shap_for_true_class": {
+        "buying": 0.07246,
+        "maint": 0.096193,
+        "doors": 0.161946,
+        "persons": 0.205134,
+        "lug_boot": 0.065726,
+        "safety": 0.176398
+      },
+      "dt_shap_for_dt_pred": {
+        "buying": 0.07246,
+        "maint": 0.096193,
+        "doors": 0.161946,
+        "persons": 0.205134,
+        "lug_boot": 0.065726,
+        "safety": 0.176398
+      },
+      "knn_shap_for_true_class": {
+        "buying": -0.067324,
+        "maint": -0.07449,
+        "doors": 0.043272,
+        "persons": 0.095559,
+        "lug_boot": -0.01656,
+        "safety": 0.106471
+      },
+      "knn_shap_for_knn_pred": {
+        "buying": 0.16606,
+        "maint": 0.174326,
+        "doors": -0.114215,
+        "persons": 0.109716,
+        "lug_boot": 0.013689,
+        "safety": 0.162349
+      },
+      "dt_lime_for_dt_pred": {
+        "buying": 0.080654,
+        "maint": 0.210167,
+        "doors": -0.017621,
+        "persons": 0.199238,
+        "lug_boot": 0.023771,
+        "safety": 0.192193
+      },
+      "knn_lime_for_knn_pred": {
+        "buying": 0.023509,
+        "maint": 0.01677,
+        "doors": -0.017045,
+        "persons": 0.023949,
+        "lug_boot": 0.002236,
+        "safety": 0.068984
+      },
+      "dt_lime_for_true_class": {
+        "buying": 0.080654,
+        "maint": 0.210167,
+        "doors": -0.017621,
+        "persons": 0.199238,
+        "lug_boot": 0.023771,
+        "safety": 0.192193
+      },
+      "knn_lime_for_true_class": {
+        "buying": 0.062806,
+        "maint": 0.199552,
+        "doors": -0.016918,
+        "persons": 0.197707,
+        "lug_boot": 0.01222,
+        "safety": 0.193206
+      }
+    },
+    {
+      "test_idx": 59,
+      "features": {
+        "buying": "med",
+        "maint": "high",
+        "doors": "4",
+        "persons": "more",
+        "lug_boot": "med",
+        "safety": "med"
+      },
+      "true_class": "acc",
+      "dt_pred": "unacc",
+      "knn_pred": "acc",
+      "dt_proba": {
+        "unacc": 1.0,
+        "acc": 0.0,
+        "good": 0.0,
+        "vgood": 0.0
+      },
+      "knn_proba": {
+        "unacc": 0.3863,
+        "acc": 0.6137,
+        "good": 0.0,
+        "vgood": 0.0
+      },
+      "dt_shap_for_true_class": {
+        "buying": -0.10607,
+        "maint": -0.095571,
+        "doors": -0.044924,
+        "persons": 0.111865,
+        "lug_boot": -0.096643,
+        "safety": 0.009201
+      },
+      "dt_shap_for_dt_pred": {
+        "buying": 0.086576,
+        "maint": 0.243034,
+        "doors": 0.032129,
+        "persons": -0.143728,
+        "lug_boot": 0.080142,
+        "safety": 0.001413
+      },
+      "knn_shap_for_true_class": {
+        "buying": 0.049993,
+        "maint": -0.022172,
+        "doors": 0.033045,
+        "persons": 0.17373,
+        "lug_boot": 0.058645,
+        "safety": 0.095474
+      },
+      "knn_shap_for_knn_pred": {
+        "buying": 0.049993,
+        "maint": -0.022172,
+        "doors": 0.033045,
+        "persons": 0.17373,
+        "lug_boot": 0.058645,
+        "safety": 0.095474
+      },
+      "dt_lime_for_dt_pred": {
+        "buying": -0.003708,
+        "maint": 0.091266,
+        "doors": 0.009694,
+        "persons": -0.248655,
+        "lug_boot": -0.023539,
+        "safety": -0.168201
+      },
+      "knn_lime_for_knn_pred": {
+        "buying": 0.012745,
+        "maint": -0.023773,
+        "doors": 0.006509,
+        "persons": 0.220173,
+        "lug_boot": 0.007803,
+        "safety": 0.194992
+      },
+      "dt_lime_for_true_class": {
+        "buying": -0.009681,
+        "maint": -0.042753,
+        "doors": 0.008277,
+        "persons": 0.218606,
+        "lug_boot": -0.005011,
+        "safety": 0.198612
+      },
+      "knn_lime_for_true_class": {
+        "buying": 0.012745,
+        "maint": -0.023773,
+        "doors": 0.006509,
+        "persons": 0.220173,
+        "lug_boot": 0.007803,
+        "safety": 0.194992
+      }
+    },
+    {
+      "test_idx": 89,
+      "features": {
+        "buying": "high",
+        "maint": "high",
+        "doors": "3",
+        "persons": "more",
+        "lug_boot": "med",
+        "safety": "med"
+      },
+      "true_class": "acc",
+      "dt_pred": "unacc",
+      "knn_pred": "acc",
+      "dt_proba": {
+        "unacc": 1.0,
+        "acc": 0.0,
+        "good": 0.0,
+        "vgood": 0.0
+      },
+      "knn_proba": {
+        "unacc": 0.3514,
+        "acc": 0.6486,
+        "good": 0.0,
+        "vgood": 0.0
+      },
+      "dt_shap_for_true_class": {
+        "buying": -0.049529,
+        "maint": -0.096615,
+        "doors": -0.152344,
+        "persons": 0.118166,
+        "lug_boot": -0.014342,
+        "safety": -0.027478
+      },
+      "dt_shap_for_dt_pred": {
+        "buying": 0.107224,
+        "maint": 0.133701,
+        "doors": 0.150579,
+        "persons": -0.139391,
+        "lug_boot": 0.008914,
+        "safety": 0.03854
+      },
+      "knn_shap_for_true_class": {
+        "buying": 0.071154,
+        "maint": 0.016955,
+        "doors": -0.024988,
+        "persons": 0.217887,
+        "lug_boot": 0.079964,
+        "safety": 0.062673
+      },
+      "knn_shap_for_knn_pred": {
+        "buying": 0.071154,
+        "maint": 0.016955,
+        "doors": -0.024988,
+        "persons": 0.217887,
+        "lug_boot": 0.079964,
+        "safety": 0.062673
+      },
+      "dt_lime_for_dt_pred": {
+        "buying": 0.07661,
+        "maint": 0.115479,
+        "doors": 0.018387,
+        "persons": -0.205829,
+        "lug_boot": 0.031071,
+        "safety": -0.101359
+      },
+      "knn_lime_for_knn_pred": {
+        "buying": 0.030044,
+        "maint": -0.032827,
+        "doors": 0.044435,
+        "persons": 0.179159,
+        "lug_boot": 0.021545,
+        "safety": 0.143014
+      },
+      "dt_lime_for_true_class": {
+        "buying": 0.030916,
+        "maint": -0.048796,
+        "doors": 0.022461,
+        "persons": 0.163525,
+        "lug_boot": 0.007026,
+        "safety": 0.13741
+      },
+      "knn_lime_for_true_class": {
+        "buying": 0.030044,
+        "maint": -0.032827,
+        "doors": 0.044435,
+        "persons": 0.179159,
+        "lug_boot": 0.021545,
+        "safety": 0.143014
+      }
+    },
+    {
+      "test_idx": 112,
+      "features": {
+        "buying": "med",
+        "maint": "med",
+        "doors": "3",
+        "persons": "4",
+        "lug_boot": "med",
+        "safety": "high"
+      },
+      "true_class": "acc",
+      "dt_pred": "good",
+      "knn_pred": "vgood",
+      "dt_proba": {
+        "unacc": 0.0,
+        "acc": 0.0,
+        "good": 1.0,
+        "vgood": 0.0
+      },
+      "knn_proba": {
+        "unacc": 0.0,
+        "acc": 0.07,
+        "good": 0.0565,
+        "vgood": 0.8735
+      },
+      "dt_shap_for_true_class": {
+        "buying": -0.107761,
+        "maint": -0.09603,
+        "doors": -0.069131,
+        "persons": 0.121796,
+        "lug_boot": -0.09813,
+        "safety": 0.027115
+      },
+      "dt_shap_for_dt_pred": {
+        "buying": 0.108926,
+        "maint": 0.099932,
+        "doors": 0.16823,
+        "persons": 0.239057,
+        "lug_boot": 0.1731,
+        "safety": 0.170959
+      },
+      "knn_shap_for_true_class": {
+        "buying": -0.121176,
+        "maint": -0.123851,
+        "doors": -0.014766,
+        "persons": 0.121314,
+        "lug_boot": -0.080138,
+        "safety": 0.063604
+      },
+      "knn_shap_for_knn_pred": {
+        "buying": 0.179835,
+        "maint": 0.244917,
+        "doors": 0.007454,
+        "persons": 0.080245,
+        "lug_boot": 0.094691,
+        "safety": 0.228839
+      },
+      "dt_lime_for_dt_pred": {
+        "buying": 0.032758,
+        "maint": 0.021789,
+        "doors": 0.018218,
+        "persons": 0.093163,
+        "lug_boot": -0.044118,
+        "safety": 0.042469
+      },
+      "knn_lime_for_knn_pred": {
+        "buying": -0.016282,
+        "maint": 0.00032,
+        "doors": -0.004753,
+        "persons": 0.008699,
+        "lug_boot": 0.022203,
+        "safety": 0.134978
+      },
+      "dt_lime_for_true_class": {
+        "buying": 0.116768,
+        "maint": 0.157825,
+        "doors": 0.03035,
+        "persons": 0.135716,
+        "lug_boot": 0.04652,
+        "safety": 0.198449
+      },
+      "knn_lime_for_true_class": {
+        "buying": 0.109678,
+        "maint": 0.165817,
+        "doors": 0.035951,
+        "persons": 0.129837,
+        "lug_boot": 0.043037,
+        "safety": 0.206656
+      }
+    },
+    {
+      "test_idx": 117,
+      "features": {
+        "buying": "low",
+        "maint": "med",
+        "doors": "3",
+        "persons": "4",
+        "lug_boot": "med",
+        "safety": "high"
+      },
+      "true_class": "good",
+      "dt_pred": "good",
+      "knn_pred": "vgood",
+      "dt_proba": {
+        "unacc": 0.0,
+        "acc": 0.0,
+        "good": 1.0,
+        "vgood": 0.0
+      },
+      "knn_proba": {
+        "unacc": 0.0,
+        "acc": 0.0,
+        "good": 0.1242,
+        "vgood": 0.8758
+      },
+      "dt_shap_for_true_class": {
+        "buying": 0.193835,
+        "maint": 0.148869,
+        "doors": 0.105751,
+        "persons": 0.250046,
+        "lug_boot": 0.075687,
+        "safety": 0.186014
+      },
+      "dt_shap_for_dt_pred": {
+        "buying": 0.193835,
+        "maint": 0.148869,
+        "doors": 0.105751,
+        "persons": 0.250046,
+        "lug_boot": 0.075687,
+        "safety": 0.186014
+      },
+      "knn_shap_for_true_class": {
+        "buying": 0.094203,
+        "maint": 0.053065,
+        "doors": -0.044413,
+        "persons": 0.029663,
+        "lug_boot": -0.090632,
+        "safety": 0.044828
+      },
+      "knn_shap_for_knn_pred": {
+        "buying": 0.212678,
+        "maint": 0.175142,
+        "doors": 0.028667,
+        "persons": 0.084233,
+        "lug_boot": 0.094558,
+        "safety": 0.243008
+      },
+      "dt_lime_for_dt_pred": {
+        "buying": 0.057643,
+        "maint": -0.007387,
+        "doors": -0.028341,
+        "persons": 0.034621,
+        "lug_boot": 0.023459,
+        "safety": 0.012822
+      },
+      "knn_lime_for_knn_pred": {
+        "buying": 0.107076,
+        "maint": 0.046663,
+        "doors": 0.013228,
+        "persons": 0.0387,
+        "lug_boot": 0.012476,
+        "safety": 0.12543
+      },
+      "dt_lime_for_true_class": {
+        "buying": 0.057643,
+        "maint": -0.007387,
+        "doors": -0.028341,
+        "persons": 0.034621,
+        "lug_boot": 0.023459,
+        "safety": 0.012822
+      },
+      "knn_lime_for_true_class": {
+        "buying": 0.044755,
+        "maint": -0.019452,
+        "doors": -0.041196,
+        "persons": 0.023786,
+        "lug_boot": 0.016661,
+        "safety": 0.005266
+      }
+    }
+  ]
+}

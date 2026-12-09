@@ -1,0 +1,526 @@
+{
+  "run_id": "2d36b9e2-fe4c-48f6-8189-724219210555",
+  "audit": {
+    "n_rows": 1728,
+    "n_features": 6,
+    "missing_values": 0,
+    "duplicate_rows": 0,
+    "class_counts": {
+      "unacc": 1210,
+      "acc": 384,
+      "good": 69,
+      "vgood": 65
+    },
+    "safety_low_count": 576,
+    "safety_low_all_unacc": true,
+    "vgood_only_safety_high": true
+  },
+  "eda": {
+    "n_rows": 1728,
+    "cartesian_expected": 1728,
+    "n_unique_feature_combos": 1728,
+    "is_complete_cartesian": true,
+    "all_feature_marginals_uniform": true,
+    "max_feature_feature_cramers_v": 0.0,
+    "feature_feature_cramers_v": {
+      "buying": {
+        "buying": 1.0,
+        "maint": 0.0,
+        "doors": 0.0,
+        "persons": 0.0,
+        "lug_boot": 0.0,
+        "safety": 0.0
+      },
+      "maint": {
+        "buying": 0.0,
+        "maint": 1.0,
+        "doors": 0.0,
+        "persons": 0.0,
+        "lug_boot": 0.0,
+        "safety": 0.0
+      },
+      "doors": {
+        "buying": 0.0,
+        "maint": 0.0,
+        "doors": 1.0,
+        "persons": 0.0,
+        "lug_boot": 0.0,
+        "safety": 0.0
+      },
+      "persons": {
+        "buying": 0.0,
+        "maint": 0.0,
+        "doors": 0.0,
+        "persons": 1.0,
+        "lug_boot": 0.0,
+        "safety": 0.0
+      },
+      "lug_boot": {
+        "buying": 0.0,
+        "maint": 0.0,
+        "doors": 0.0,
+        "persons": 0.0,
+        "lug_boot": 1.0,
+        "safety": 0.0
+      },
+      "safety": {
+        "buying": 0.0,
+        "maint": 0.0,
+        "doors": 0.0,
+        "persons": 0.0,
+        "lug_boot": 0.0,
+        "safety": 1.0
+      }
+    },
+    "class_counts": {
+      "unacc": 1210,
+      "acc": 384,
+      "good": 69,
+      "vgood": 65
+    },
+    "class_proportions": {
+      "unacc": 0.700231,
+      "acc": 0.222222,
+      "good": 0.039931,
+      "vgood": 0.037616
+    },
+    "imbalance_ratio_max_min": 18.6154,
+    "feature_marginals": {
+      "buying": {
+        "low": 432,
+        "med": 432,
+        "high": 432,
+        "vhigh": 432
+      },
+      "maint": {
+        "low": 432,
+        "med": 432,
+        "high": 432,
+        "vhigh": 432
+      },
+      "doors": {
+        "2": 432,
+        "3": 432,
+        "4": 432,
+        "5more": 432
+      },
+      "persons": {
+        "2": 576,
+        "4": 576,
+        "more": 576
+      },
+      "lug_boot": {
+        "small": 576,
+        "med": 576,
+        "big": 576
+      },
+      "safety": {
+        "low": 576,
+        "med": 576,
+        "high": 576
+      }
+    },
+    "target_association": {
+      "buying": {
+        "cramers_v_full": 0.191063,
+        "chi2_full": 189.243,
+        "p_value_full": 5.9280625992133936e-36,
+        "ig_bits_full": 0.096449,
+        "ig_norm_full": 0.84297,
+        "cramers_v_train": 0.190555,
+        "chi2_train": 150.5458,
+        "p_value_train": 6.797816248058171e-28,
+        "ig_bits_train": 0.096819,
+        "ig_norm_train": 0.843561
+      },
+      "maint": {
+        "cramers_v_full": 0.166052,
+        "chi2_full": 142.9405,
+        "p_value_full": 2.5476519845077733e-26,
+        "ig_bits_full": 0.073704,
+        "ig_norm_full": 0.644177,
+        "cramers_v_train": 0.175058,
+        "chi2_train": 127.056,
+        "p_value_train": 4.776103508689308e-23,
+        "ig_bits_train": 0.078212,
+        "ig_norm_train": 0.681445
+      },
+      "doors": {
+        "cramers_v_full": 0.044758,
+        "chi2_full": 10.3848,
+        "p_value_full": 0.32024215990030563,
+        "ig_bits_full": 0.004486,
+        "ig_norm_full": 0.039205,
+        "cramers_v_train": 0.038817,
+        "chi2_train": 6.247,
+        "p_value_train": 0.7149614856129787,
+        "ig_bits_train": 0.003336,
+        "ig_norm_train": 0.029067
+      },
+      "persons": {
+        "cramers_v_full": 0.327791,
+        "chi2_full": 371.3367,
+        "p_value_full": 4.039968047270742e-77,
+        "ig_bits_full": 0.219663,
+        "ig_norm_full": 1.919868,
+        "cramers_v_train": 0.32542,
+        "chi2_train": 292.7032,
+        "p_value_train": 2.9922801902838813e-60,
+        "ig_bits_train": 0.217008,
+        "ig_norm_train": 1.890735
+      },
+      "lug_boot": {
+        "cramers_v_full": 0.124166,
+        "chi2_full": 53.282,
+        "p_value_full": 1.0294402753134833e-09,
+        "ig_bits_full": 0.030008,
+        "ig_norm_full": 0.262273,
+        "cramers_v_train": 0.118204,
+        "chi2_train": 38.6191,
+        "p_value_train": 8.499345072880512e-07,
+        "ig_bits_train": 0.027702,
+        "ig_norm_train": 0.241364
+      },
+      "safety": {
+        "cramers_v_full": 0.372415,
+        "chi2_full": 479.3224,
+        "p_value_full": 2.3891553990438987e-100,
+        "ig_bits_full": 0.262184,
+        "ig_norm_full": 2.291507,
+        "cramers_v_train": 0.375225,
+        "chi2_train": 389.1539,
+        "p_value_train": 5.996692454725202e-81,
+        "ig_bits_train": 0.265568,
+        "ig_norm_train": 2.313829
+      }
+    },
+    "conditional_probs_full": {
+      "buying": {
+        "low": {
+          "unacc": 0.597222,
+          "acc": 0.206019,
+          "good": 0.106481,
+          "vgood": 0.090278
+        },
+        "med": {
+          "unacc": 0.62037,
+          "acc": 0.266204,
+          "good": 0.053241,
+          "vgood": 0.060185
+        },
+        "high": {
+          "unacc": 0.75,
+          "acc": 0.25,
+          "good": 0.0,
+          "vgood": 0.0
+        },
+        "vhigh": {
+          "unacc": 0.833333,
+          "acc": 0.166667,
+          "good": 0.0,
+          "vgood": 0.0
+        }
+      },
+      "maint": {
+        "low": {
+          "unacc": 0.62037,
+          "acc": 0.212963,
+          "good": 0.106481,
+          "vgood": 0.060185
+        },
+        "med": {
+          "unacc": 0.62037,
+          "acc": 0.266204,
+          "good": 0.053241,
+          "vgood": 0.060185
+        },
+        "high": {
+          "unacc": 0.726852,
+          "acc": 0.243056,
+          "good": 0.0,
+          "vgood": 0.030093
+        },
+        "vhigh": {
+          "unacc": 0.833333,
+          "acc": 0.166667,
+          "good": 0.0,
+          "vgood": 0.0
+        }
+      },
+      "doors": {
+        "2": {
+          "unacc": 0.75463,
+          "acc": 0.1875,
+          "good": 0.034722,
+          "vgood": 0.023148
+        },
+        "3": {
+          "unacc": 0.694444,
+          "acc": 0.229167,
+          "good": 0.041667,
+          "vgood": 0.034722
+        },
+        "4": {
+          "unacc": 0.675926,
+          "acc": 0.236111,
+          "good": 0.041667,
+          "vgood": 0.046296
+        },
+        "5more": {
+          "unacc": 0.675926,
+          "acc": 0.236111,
+          "good": 0.041667,
+          "vgood": 0.046296
+        }
+      },
+      "persons": {
+        "2": {
+          "unacc": 1.0,
+          "acc": 0.0,
+          "good": 0.0,
+          "vgood": 0.0
+        },
+        "4": {
+          "unacc": 0.541667,
+          "acc": 0.34375,
+          "good": 0.0625,
+          "vgood": 0.052083
+        },
+        "more": {
+          "unacc": 0.559028,
+          "acc": 0.322917,
+          "good": 0.057292,
+          "vgood": 0.060764
+        }
+      },
+      "lug_boot": {
+        "small": {
+          "unacc": 0.78125,
+          "acc": 0.182292,
+          "good": 0.036458,
+          "vgood": 0.0
+        },
+        "med": {
+          "unacc": 0.680556,
+          "acc": 0.234375,
+          "good": 0.041667,
+          "vgood": 0.043403
+        },
+        "big": {
+          "unacc": 0.638889,
+          "acc": 0.25,
+          "good": 0.041667,
+          "vgood": 0.069444
+        }
+      },
+      "safety": {
+        "low": {
+          "unacc": 1.0,
+          "acc": 0.0,
+          "good": 0.0,
+          "vgood": 0.0
+        },
+        "med": {
+          "unacc": 0.619792,
+          "acc": 0.3125,
+          "good": 0.067708,
+          "vgood": 0.0
+        },
+        "high": {
+          "unacc": 0.480903,
+          "acc": 0.354167,
+          "good": 0.052083,
+          "vgood": 0.112847
+        }
+      }
+    }
+  },
+  "feature_subset_cv": {
+    "dt_gini_dNone__all_6": {
+      "model": "dt_gini_dNone",
+      "subset": "all_6",
+      "n_features": 6,
+      "features": [
+        "buying",
+        "maint",
+        "doors",
+        "persons",
+        "lug_boot",
+        "safety"
+      ],
+      "cv_macro_f1_mean": 0.9572994832889303,
+      "cv_macro_f1_std": 0.03344544536740675,
+      "cv_accuracy_mean": 0.9833542614974101,
+      "cv_accuracy_std": 0.012233751037187041,
+      "cv_recall_per_class": {
+        "unacc": 0.9938037497996902,
+        "acc": 0.9707033315705976,
+        "good": 0.890909090909091,
+        "vgood": 0.96
+      },
+      "fold_macro_f1s": [
+        0.9175364269876465,
+        1.0,
+        0.969556931420607,
+        0.980709017325814,
+        0.9186950407105847
+      ],
+      "delta_f1_vs_all_6_mean": 0.0,
+      "delta_f1_vs_all_6_std": 0.0
+    },
+    "knn_vdm_l1_dist_k9__all_6": {
+      "model": "knn_vdm_l1_dist_k9",
+      "subset": "all_6",
+      "n_features": 6,
+      "features": [
+        "buying",
+        "maint",
+        "doors",
+        "persons",
+        "lug_boot",
+        "safety"
+      ],
+      "cv_macro_f1_mean": 0.9342720720382038,
+      "cv_macro_f1_std": 0.04415362625636044,
+      "cv_accuracy_mean": 0.9638152043112018,
+      "cv_accuracy_std": 0.010235183503390841,
+      "cv_recall_per_class": {
+        "unacc": 0.9679985043534,
+        "acc": 0.9576943416181916,
+        "good": 0.9090909090909092,
+        "vgood": 0.9818181818181818
+      },
+      "fold_macro_f1s": [
+        0.865212482904389,
+        0.9779302192742991,
+        0.9626437288763778,
+        0.9664254164227556,
+        0.8991485127131976
+      ],
+      "delta_f1_vs_all_6_mean": 0.0,
+      "delta_f1_vs_all_6_std": 0.0
+    },
+    "dt_gini_dNone__drop_doors": {
+      "model": "dt_gini_dNone",
+      "subset": "drop_doors",
+      "n_features": 5,
+      "features": [
+        "buying",
+        "maint",
+        "persons",
+        "lug_boot",
+        "safety"
+      ],
+      "cv_macro_f1_mean": 0.8285112633792544,
+      "cv_macro_f1_std": 0.03900741742213727,
+      "cv_accuracy_mean": 0.9334222780306598,
+      "cv_accuracy_std": 0.00878852469813341,
+      "cv_recall_per_class": {
+        "unacc": 0.9710806046685541,
+        "acc": 0.8957165520888418,
+        "good": 0.6909090909090909,
+        "vgood": 0.7127272727272727
+      },
+      "fold_macro_f1s": [
+        0.7984895833333334,
+        0.8696769301020908,
+        0.82609049255441,
+        0.8739897612989216,
+        0.7743095496075164
+      ],
+      "delta_f1_vs_all_6_mean": -0.12878821990967598,
+      "delta_f1_vs_all_6_std": 0.014443090549534975
+    },
+    "knn_vdm_l1_dist_k9__drop_doors": {
+      "model": "knn_vdm_l1_dist_k9",
+      "subset": "drop_doors",
+      "n_features": 5,
+      "features": [
+        "buying",
+        "maint",
+        "persons",
+        "lug_boot",
+        "safety"
+      ],
+      "cv_macro_f1_mean": 0.8310016745657507,
+      "cv_macro_f1_std": 0.04912386557882551,
+      "cv_accuracy_mean": 0.9341442996913095,
+      "cv_accuracy_std": 0.00960236831773289,
+      "cv_recall_per_class": {
+        "unacc": 0.9721168740986059,
+        "acc": 0.8924378635642517,
+        "good": 0.6909090909090909,
+        "vgood": 0.7327272727272727
+      },
+      "fold_macro_f1s": [
+        0.8009300377042312,
+        0.8696769301020908,
+        0.82609049255441,
+        0.8985627878341192,
+        0.7597481246339021
+      ],
+      "delta_f1_vs_all_6_mean": -0.10327039747245317,
+      "delta_f1_vs_all_6_std": 0.03228536297625083
+    },
+    "dt_gini_dNone__drop_doors_lug_boot": {
+      "model": "dt_gini_dNone",
+      "subset": "drop_doors_lug_boot",
+      "n_features": 4,
+      "features": [
+        "buying",
+        "maint",
+        "persons",
+        "safety"
+      ],
+      "cv_macro_f1_mean": 0.6096210523006922,
+      "cv_macro_f1_std": 0.040950438180543586,
+      "cv_accuracy_mean": 0.8661460785852562,
+      "cv_accuracy_std": 0.012620642760084953,
+      "cv_recall_per_class": {
+        "unacc": 0.947299823727365,
+        "acc": 0.788260179799048,
+        "good": 0.2727272727272727,
+        "vgood": 0.4436363636363637
+      },
+      "fold_macro_f1s": [
+        0.5909176607706019,
+        0.6189298245614034,
+        0.6197347060833903,
+        0.6718941038162417,
+        0.5466289662718234
+      ],
+      "delta_f1_vs_all_6_mean": -0.34767843098823825,
+      "delta_f1_vs_all_6_std": 0.02708595235840239
+    },
+    "knn_vdm_l1_dist_k9__drop_doors_lug_boot": {
+      "model": "knn_vdm_l1_dist_k9",
+      "subset": "drop_doors_lug_boot",
+      "n_features": 4,
+      "features": [
+        "buying",
+        "maint",
+        "persons",
+        "safety"
+      ],
+      "cv_macro_f1_mean": 0.6074814642000057,
+      "cv_macro_f1_std": 0.04068680202988289,
+      "cv_accuracy_mean": 0.8654240569246063,
+      "cv_accuracy_std": 0.01226928567600333,
+      "cv_recall_per_class": {
+        "unacc": 0.947299823727365,
+        "acc": 0.7850343733474353,
+        "good": 0.2909090909090909,
+        "vgood": 0.4254545454545455
+      },
+      "fold_macro_f1s": [
+        0.5909176607706019,
+        0.6082318840579711,
+        0.6197347060833903,
+        0.6718941038162417,
+        0.5466289662718234
+      ],
+      "delta_f1_vs_all_6_mean": -0.32679060783819813,
+      "delta_f1_vs_all_6_std": 0.036219675030638
+    }
+  }
+}
