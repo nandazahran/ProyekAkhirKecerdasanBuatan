@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import numpy as np
 
+from src.analysis import _apply_resampler, build_memoized_knn_proba, compute_categorical_eda
 from src.data import audit_dataset, compute_ig_weights, encode_features, encode_vdm, load_dataset, make_split
 from src.knn import ScratchKNN, check_knn_parity, pairwise_distances
 from src.tree import train_decision_tree, verify_root_gini, verify_root_impurity
@@ -86,11 +87,46 @@ def test_baseline_pipeline_checks() -> None:
         assert par["n_non_tie_disagreements"] == 0
 
 
+def test_r3_analysis_checks() -> None:
+    from sklearn.neighbors import KNeighborsClassifier
+
+    df = load_dataset("data/car.data", verify_checksum=True)
+    X_tr_df, X_te_df, y_tr, _ = make_split(df, test_size=0.2, seed=42)
+
+    # 1. EDA: produk Kartesian penuh, marginal seragam, Cramér's V antar-fitur X == 0
+    eda = compute_categorical_eda(df, X_tr_df, y_tr)
+    assert eda["is_complete_cartesian"]
+    assert eda["all_feature_marginals_uniform"]
+    assert eda["max_feature_feature_cramers_v"] == 0.0
+
+    # 2. ScratchKNN.predict_proba paritas eksak vs KNeighborsClassifier + cache 1.728-sel
+    X_tr_vdm, X_te_vdm, _, _ = encode_vdm(X_tr_df, y_tr, X_te_df)
+    X_tr_ord, X_te_ord, _ = encode_features(X_tr_df, X_te_df, method="ordinal")
+    knn_scratch, _, knn_cached = build_memoized_knn_proba(X_tr_df, y_tr, k=9, metric="manhattan", weights="distance")
+    sk_knn = KNeighborsClassifier(n_neighbors=9, metric="manhattan", algorithm="brute", weights="distance").fit(
+        X_tr_vdm, y_tr
+    )
+    p_scratch = knn_scratch.predict_proba(X_te_vdm)
+    p_sk = sk_knn.predict_proba(X_te_vdm)
+    p_cached = knn_cached(X_te_ord)
+    assert np.allclose(p_scratch.sum(axis=1), 1.0, atol=1e-12)
+    assert np.allclose(p_scratch, p_sk, atol=1e-12)
+    assert np.allclose(p_scratch, p_cached, atol=1e-15)
+
+    # 3. Resampler menyeimbangkan kelas secara eksak tanpa menyentuh urutan kolom
+    for strat in ("ros", "smoten", "rus"):
+        X_r, y_r = _apply_resampler(X_tr_df, y_tr, strat, seed=42)
+        counts = np.bincount(y_r, minlength=4)
+        assert len(set(counts.tolist())) == 1, f"{strat} tidak seimbang: {counts}"
+        assert list(X_r.columns) == list(X_tr_df.columns)
+
+
 def main() -> None:
     test_distance_axioms_and_toy_knn()
     test_onehot_euclidean_equals_scaled_hamming()
     test_baseline_pipeline_checks()
-    print("OK: semua pengujian baseline lulus.")
+    test_r3_analysis_checks()
+    print("OK: semua pengujian baseline & R3 lulus.")
 
 
 if __name__ == "__main__":

@@ -31,18 +31,19 @@ def _distance_weight_matrix(dists: np.ndarray, power: int = 1) -> np.ndarray:
     return w
 
 
-def majority_vote(
+def vote_probabilities(
     neighbor_labels: np.ndarray,
     n_classes: int,
     neighbor_dists: np.ndarray | None = None,
     weights: str = "uniform",
 ) -> np.ndarray:
-    """Voting deterministik (uniform, distance 1/d, atau distance_sq 1/d^2)."""
-    preds = np.empty(len(neighbor_labels), dtype=np.int64)
+    """Distribusi probabilitas suara tetangga (uniform, distance 1/d, atau distance_sq 1/d^2)."""
+    probs = np.empty((len(neighbor_labels), n_classes), dtype=np.float64)
     if weights == "uniform":
         for i, labels in enumerate(neighbor_labels):
-            preds[i] = int(np.argmax(np.bincount(labels, minlength=n_classes)))
-        return preds
+            counts = np.bincount(labels, minlength=n_classes).astype(np.float64)
+            probs[i] = counts / counts.sum()
+        return probs
 
     if neighbor_dists is None:
         raise ValueError("neighbor_dists wajib diisi untuk voting berbobot jarak.")
@@ -53,8 +54,19 @@ def majority_vote(
     w_mat = _distance_weight_matrix(neighbor_dists, power=power)
     for i, (labels, w_row) in enumerate(zip(neighbor_labels, w_mat)):
         scores = np.bincount(labels, weights=w_row, minlength=n_classes)
-        preds[i] = int(np.argmax(scores))
-    return preds
+        probs[i] = scores / scores.sum()
+    return probs
+
+
+def majority_vote(
+    neighbor_labels: np.ndarray,
+    n_classes: int,
+    neighbor_dists: np.ndarray | None = None,
+    weights: str = "uniform",
+) -> np.ndarray:
+    """Voting deterministik (uniform, distance 1/d, atau distance_sq 1/d^2)."""
+    probs = vote_probabilities(neighbor_labels, n_classes, neighbor_dists, weights)
+    return np.argmax(probs, axis=1).astype(np.int64)
 
 
 class ScratchKNN:
@@ -86,6 +98,12 @@ class ScratchKNN:
         top_idx = order[:, :n_neighbors]
         top_dist = np.take_along_axis(dists, top_idx, axis=1)
         return top_dist, top_idx
+
+    def predict_proba(self, X: np.ndarray) -> np.ndarray:
+        if self.y_train_ is None:
+            raise RuntimeError("Model belum di-fit.")
+        top_dist, top_idx = self.kneighbors(X)
+        return vote_probabilities(self.y_train_[top_idx], self.n_classes_, top_dist, self.weights)
 
     def predict(self, X: np.ndarray) -> np.ndarray:
         if self.y_train_ is None:

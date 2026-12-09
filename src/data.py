@@ -106,34 +106,38 @@ def encode_features(
     X_train_df: pd.DataFrame,
     X_eval_df: pd.DataFrame,
     method: str,
+    feature_cols: list[str] | None = None,
 ) -> tuple[np.ndarray, np.ndarray, list[str]]:
     """Transformasi fitur kategorikal dengan fit hanya pada data latih."""
-    categories = [ORDINAL_CATEGORIES[col] for col in FEATURE_COLS]
+    cols = list(FEATURE_COLS) if feature_cols is None else list(feature_cols)
+    categories = [ORDINAL_CATEGORIES[col] for col in cols]
+    X_tr_sub = X_train_df[cols]
+    X_ev_sub = X_eval_df[cols]
 
     if method == "ordinal":
         enc = OrdinalEncoder(categories=categories, dtype=np.float64)
-        return enc.fit_transform(X_train_df), enc.transform(X_eval_df), list(FEATURE_COLS)
+        return enc.fit_transform(X_tr_sub), enc.transform(X_ev_sub), cols
 
     if method == "ordinal_scaled":
         # Normalisasi rentang [0, 1] per atribut berdasarkan data latih (Wilson & Martinez, 1997).
         enc = OrdinalEncoder(categories=categories, dtype=np.float64)
-        X_tr = enc.fit_transform(X_train_df)
-        X_ev = enc.transform(X_eval_df)
+        X_tr = enc.fit_transform(X_tr_sub)
+        X_ev = enc.transform(X_ev_sub)
         col_min = X_tr.min(axis=0)
         col_range = np.where((X_tr.max(axis=0) - col_min) == 0, 1.0, X_tr.max(axis=0) - col_min)
-        return (X_tr - col_min) / col_range, (X_ev - col_min) / col_range, list(FEATURE_COLS)
+        return (X_tr - col_min) / col_range, (X_ev - col_min) / col_range, cols
 
     if method == "onehot":
         # drop=None menjaga simetri jarak antarkategori pada ruang one-hot.
         enc = OneHotEncoder(categories=categories, sparse_output=False, drop=None, dtype=np.float64)
-        X_tr = enc.fit_transform(X_train_df)
-        X_ev = enc.transform(X_eval_df)
-        return X_tr, X_ev, enc.get_feature_names_out(FEATURE_COLS).tolist()
+        X_tr = enc.fit_transform(X_tr_sub)
+        X_ev = enc.transform(X_ev_sub)
+        return X_tr, X_ev, enc.get_feature_names_out(cols).tolist()
 
     if method == "raw_cat":
         # Kode integer dipakai semata untuk uji kesamaan (x != y) pada jarak Hamming.
         enc = OrdinalEncoder(categories=categories, dtype=np.int64)
-        return enc.fit_transform(X_train_df), enc.transform(X_eval_df), list(FEATURE_COLS)
+        return enc.fit_transform(X_tr_sub), enc.transform(X_ev_sub), cols
 
     raise ValueError(f"Metode encoding tidak dikenal: {method!r}")
 
@@ -146,12 +150,17 @@ def _entropy_bits(y: np.ndarray) -> float:
     return float(-np.sum(probs * np.log2(probs)))
 
 
-def compute_ig_weights(X_train_df: pd.DataFrame, y_train: np.ndarray) -> dict[str, float]:
+def compute_ig_weights(
+    X_train_df: pd.DataFrame,
+    y_train: np.ndarray,
+    feature_cols: list[str] | None = None,
+) -> dict[str, float]:
     """Hitung bobot atribut berbasis Information Gain ketat pada data latih (rata-rata = 1.0)."""
+    cols = list(FEATURE_COLS) if feature_cols is None else list(feature_cols)
     h_y = _entropy_bits(y_train)
     n = len(y_train)
     raw_ig: dict[str, float] = {}
-    for col in FEATURE_COLS:
+    for col in cols:
         vals = X_train_df[col].to_numpy()
         cond_h = 0.0
         for cat in ORDINAL_CATEGORIES[col]:
@@ -163,8 +172,53 @@ def compute_ig_weights(X_train_df: pd.DataFrame, y_train: np.ndarray) -> dict[st
 
     mean_ig = float(np.mean(list(raw_ig.values())))
     if mean_ig <= 0.0:
-        return {col: 1.0 for col in FEATURE_COLS}
+        return {col: 1.0 for col in cols}
     return {col: float(val / mean_ig) for col, val in raw_ig.items()}
+
+
+def fit_vdm_lookup(
+    X_train_df: pd.DataFrame,
+    y_train: np.ndarray,
+    feature_cols: list[str] | None = None,
+    n_classes: int = len(CLASS_ORDER),
+    weight_by_ig: bool = False,
+    ig_power: float = 0.5,
+) -> list[np.ndarray]:
+    """Bangun tabel lookup VDM presisi penuh per fitur (baris = indeks kategori ordinal)."""
+    cols = list(FEATURE_COLS) if feature_cols is None else list(feature_cols)
+    prior = np.bincount(y_train, minlength=n_classes).astype(np.float64) / len(y_train)
+    ig_weights = (
+        compute_ig_weights(X_train_df, y_train, feature_cols=cols)
+        if weight_by_ig
+        else {c: 1.0 for c in cols}
+    )
+    tables: list[np.ndarray] = []
+    for col in cols:
+        cats = ORDINAL_CATEGORIES[col]
+        mat = np.zeros((len(cats), n_classes), dtype=np.float64)
+        tr_vals = X_train_df[col].to_numpy()
+        scale = float(ig_weights[col] ** ig_power)
+        for idx, cat in enumerate(cats):
+            mask = tr_vals == cat
+            count = int(np.sum(mask))
+            probs = (
+                np.bincount(y_train[mask], minlength=n_classes).astype(np.float64) / count
+                if count > 0
+                else prior.copy()
+            )
+            mat[idx] = probs * scale
+        tables.append(mat)
+    return tables
+
+
+def transform_ordinal_to_vdm(X_ord: np.ndarray, lookup_tables: list[np.ndarray]) -> np.ndarray:
+    """Konversi matriks ordinal integer/float (N, F) menjadi matriks VDM (N, F * n_classes)."""
+    X_int = np.rint(np.asarray(X_ord)).astype(np.int64)
+    blocks = []
+    for j, mat in enumerate(lookup_tables):
+        idx = np.clip(X_int[:, j], 0, len(mat) - 1)
+        blocks.append(mat[idx])
+    return np.hstack(blocks)
 
 
 def encode_vdm(
@@ -174,6 +228,7 @@ def encode_vdm(
     n_classes: int = len(CLASS_ORDER),
     weight_by_ig: bool = False,
     ig_power: float = 0.5,
+    feature_cols: list[str] | None = None,
 ) -> tuple[np.ndarray, np.ndarray, list[str], dict[str, dict[str, list[float]]]]:
     """Value Difference Metric (Wilson & Martinez, 1997, Eq. 8-10).
 
@@ -182,29 +237,28 @@ def encode_vdm(
     dan dengan jarak Manhattan diperoleh VDM (q=1). Opsi weight_by_ig mengalikan blok
     tiap atribut dengan w_a^ig_power (ig_power=0.5 untuk L2, 1.0 untuk L1).
     """
-    prior = np.bincount(y_train, minlength=n_classes).astype(np.float64) / len(y_train)
-    ig_weights = compute_ig_weights(X_train_df, y_train) if weight_by_ig else {c: 1.0 for c in FEATURE_COLS}
+    cols = list(FEATURE_COLS) if feature_cols is None else list(feature_cols)
+    lookup = fit_vdm_lookup(
+        X_train_df,
+        y_train,
+        feature_cols=cols,
+        n_classes=n_classes,
+        weight_by_ig=weight_by_ig,
+        ig_power=ig_power,
+    )
+    X_tr_ord, X_ev_ord, _ = encode_features(X_train_df, X_eval_df, method="raw_cat", feature_cols=cols)
     prob_tables: dict[str, dict[str, list[float]]] = {}
-    tr_blocks: list[np.ndarray] = []
-    ev_blocks: list[np.ndarray] = []
     feat_names: list[str] = []
-
-    for col in FEATURE_COLS:
-        col_table: dict[str, np.ndarray] = {}
-        tr_vals = X_train_df[col].to_numpy()
-        scale = float(ig_weights[col] ** ig_power)
-        for cat in ORDINAL_CATEGORIES[col]:
-            mask = tr_vals == cat
-            count = int(np.sum(mask))
-            if count > 0:
-                probs = np.bincount(y_train[mask], minlength=n_classes).astype(np.float64) / count
-            else:
-                probs = prior.copy()
-            col_table[cat] = probs * scale
-
-        prob_tables[col] = {cat: [round(float(v), 4) for v in vec] for cat, vec in col_table.items()}
-        tr_blocks.append(np.vstack([col_table.get(v, prior * scale) for v in tr_vals]))
-        ev_blocks.append(np.vstack([col_table.get(v, prior * scale) for v in X_eval_df[col].to_numpy()]))
+    for col, mat in zip(cols, lookup):
+        prob_tables[col] = {
+            cat: [round(float(v), 4) for v in mat[idx]]
+            for idx, cat in enumerate(ORDINAL_CATEGORIES[col])
+        }
         feat_names.extend([f"{col}_P({cls})" for cls in CLASS_ORDER])
 
-    return np.hstack(tr_blocks), np.hstack(ev_blocks), feat_names, prob_tables
+    return (
+        transform_ordinal_to_vdm(X_tr_ord, lookup),
+        transform_ordinal_to_vdm(X_ev_ord, lookup),
+        feat_names,
+        prob_tables,
+    )
